@@ -1,0 +1,215 @@
+"""Train and evaluate the baseline FoG predictor.
+
+    python -m freezeguard.train                 # defaults below
+    python -m freezeguard.train --epochs 3 --out outputs/quick
+
+Splits:
+  * contest data (tDCS FoG + DeFOG): split BY SUBJECT into train / val / test
+  * FoG-STAR and Daphnet: never trained on. They're the "unseen dataset" tests.
+The alarm threshold is chosen on contest-val (at <= 2 false alarms/hour) and then
+applied unchanged to every test set.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from torch.utils.data import DataLoader, Dataset
+
+from . import TARGET_HZ
+from .datasets import load
+from .metrics import event_metrics, pick_threshold, quiet_hours, window_metrics
+from .models import TinyFoGNet, freeze_index, n_params
+from .paths import processed_dir
+from .windows import Recording, WindowSpec, fog_onsets, label_windows, recordings_from, split_subjects, stream_windows
+
+
+class Windows(Dataset):
+    def __init__(self, recs: list[Recording], spec: WindowSpec, augment: bool = False):
+        self.recs, self.spec, self.augment = recs, spec, augment
+        idx, ys = [], []
+        for i, r in enumerate(recs):
+            ends, y = label_windows(r, spec)
+            idx.append(np.column_stack([np.full(len(ends), i), ends]))
+            ys.append(y)
+        self.index = np.concatenate(idx) if idx else np.zeros((0, 2), np.int64)
+        self.y = np.concatenate(ys) if ys else np.zeros(0, np.int8)
+
+    def __len__(self) -> int:
+        return len(self.y)
+
+    def __getitem__(self, k: int):
+        i, e = self.index[k]
+        x = self.recs[i].x[:, e - self.spec.win : e].copy()
+        if self.augment:
+            # Horizontal axis signs differ between datasets/belt positions: randomise them.
+            x[1:] *= np.random.choice([-1.0, 1.0], size=(2, 1)).astype(np.float32)
+            x *= np.float32(np.random.uniform(0.9, 1.1))
+        return torch.from_numpy(x), torch.tensor(float(self.y[k]))
+
+
+def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0):
+    """Each epoch: a fresh random subset with about pos_frac positives."""
+    w = np.where(y == 1, pos_frac / max(y.sum(), 1), (1 - pos_frac) / max((y == 0).sum(), 1))
+    return torch.utils.data.WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double), n_per_epoch,
+                                                  replacement=True, generator=torch.Generator().manual_seed(seed))
+
+
+@torch.no_grad()
+def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch: int = 2048) -> list[dict]:
+    """Run the model on every hop of every recording, like the belt would."""
+    model.eval()
+    streams = []
+    for r in recs:
+        ends, valid = stream_windows(r, spec)
+        if len(ends) == 0:
+            continue
+        cf = np.concatenate([[0], np.cumsum(r.fog)])
+        in_fog = (cf[ends] - cf[ends - spec.win]) > 0
+        X = np.stack([r.x[:, e - spec.win : e] for e in ends])
+        scores = np.concatenate([
+            torch.sigmoid(model(torch.from_numpy(X[i : i + batch]).to(device))).cpu().numpy()
+            for i in range(0, len(X), batch)
+        ])
+        streams.append({
+            "recording_id": r.recording_id,
+            "times_s": ends / TARGET_HZ,
+            "scores": scores,
+            "fi": freeze_index(X),
+            "usable": valid & ~in_fog,
+            "onsets_s": fog_onsets(r) / TARGET_HZ,
+            "quiet_h": quiet_hours(r.fog, r.valid),
+        })
+    return streams
+
+
+def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None) -> tuple[dict, list[dict]]:
+    ds = Windows(recs, spec)
+    streams = score_windows(model, recs, spec, device)
+    # window-level: look up the score for each labelled window
+    lookup = {s["recording_id"]: s for s in streams}
+    p, pfi = [], []
+    for (i, e) in ds.index:
+        s = lookup[recs[i].recording_id]
+        k = (e - spec.win) // spec.hop
+        p.append(s["scores"][k])
+        pfi.append(s["fi"][k])
+    res = {"set": name, "subjects": len({r.subject_id for r in recs}), "recordings": len(recs),
+           "model_window": window_metrics(ds.y, np.array(p)),
+           "freeze_index_window": window_metrics(ds.y, np.array(pfi))}
+    if threshold is not None:
+        res["model_events"] = event_metrics(streams, threshold, spec.lead_min_s, spec.lead_max_s)
+        fi_streams = [{**s, "scores": s["fi"]} for s in streams]
+        res["freeze_index_events"] = event_metrics(fi_streams, fi_threshold, spec.lead_min_s, spec.lead_max_s)
+    return res, streams
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", type=Path, default=None, help="processed data folder")
+    ap.add_argument("--out", type=Path, default=Path("outputs/baseline"))
+    ap.add_argument("--epochs", type=int, default=15)
+    ap.add_argument("--windows-per-epoch", type=int, default=200_000)
+    ap.add_argument("--batch", type=int, default=512)
+    ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--win-s", type=float, default=4.0)
+    ap.add_argument("--lead-min-s", type=float, default=2.0)
+    ap.add_argument("--lead-max-s", type=float, default=5.0)
+    ap.add_argument("--max-fa-per-hour", type=float, default=2.0)
+    ap.add_argument("--workers", type=int, default=2)
+    args = ap.parse_args(argv)
+
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s)
+    data = args.data or processed_dir()
+    args.out.mkdir(parents=True, exist_ok=True)
+    print(f"device={device} data={data} out={args.out} spec={spec}")
+
+    samples, recs = load("contest", data)
+    split = split_subjects(recs, seed=args.seed)
+    contest = recordings_from(samples, recs)
+    del samples
+    by = {k: [r for r in contest if r.subject_id in set(v)] for k, v in split.items()}
+    external = {}
+    for name in ("fogstar", "daphnet"):
+        try:
+            s, r = load(name, data)
+            external[name] = recordings_from(s, r)
+        except FileNotFoundError:
+            print(f"  ({name} not found in {data}; skipping)")
+
+    train_ds = Windows(by["train"], spec, augment=True)
+    print(f"train: {len(train_ds):,} windows, {int(train_ds.y.sum()):,} positive, "
+          f"{len(split['train'])} subjects")
+    loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
+                        sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed))
+
+    model = TinyFoGNet().to(device)
+    print(f"model: {n_params(model):,} parameters")
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-3)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.epochs * len(loader))
+    lossf = torch.nn.BCEWithLogitsLoss()
+
+    best, history = -1.0, []
+    for epoch in range(1, args.epochs + 1):
+        model.train()
+        t0, total = time.time(), 0.0
+        for x, y in loader:
+            x, y = x.to(device), y.to(device)
+            loss = lossf(model(x), y)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            sched.step()
+            total += loss.item() * len(y)
+        val, _ = evaluate("contest_val", model, by["val"], spec, device)
+        auprc = val["model_window"].get("auprc", float("nan"))
+        history.append({"epoch": epoch, "train_loss": total / len(loader.sampler), "val_auprc": auprc})
+        print(f"epoch {epoch:2d}  loss {history[-1]['train_loss']:.4f}  val AUPRC {auprc:.3f}  ({time.time() - t0:.0f}s)", flush=True)
+        if auprc > best:
+            best = auprc
+            torch.save(model.state_dict(), args.out / "model.pt")
+
+    model.load_state_dict(torch.load(args.out / "model.pt", map_location=device))
+    _, val_streams = evaluate("contest_val", model, by["val"], spec, device)
+    thr = pick_threshold(val_streams, spec.lead_min_s, spec.lead_max_s, args.max_fa_per_hour)["threshold"]
+    fi_thr = pick_threshold([{**s, "scores": s["fi"]} for s in val_streams],
+                            spec.lead_min_s, spec.lead_max_s, args.max_fa_per_hour)["threshold"]
+
+    results = []
+    for name, rs in [("contest_val", by["val"]), ("contest_test", by["test"]), *external.items()]:
+        res, _ = evaluate(name, model, rs, spec, device, thr, fi_thr)
+        results.append(res)
+
+    rows = []
+    for r in results:
+        for who in ("model", "freeze_index"):
+            w, e = r[f"{who}_window"], r.get(f"{who}_events", {})
+            rows.append({"set": r["set"], "method": who, "subjects": r["subjects"],
+                         "AUPRC": w.get("auprc"), "AUROC": w.get("auroc"), "prevalence": w.get("prevalence"),
+                         "freezes": e.get("freezes"), "sensitivity": e.get("sensitivity"),
+                         "any_warning": e.get("any_warning"), "median_lead_s": e.get("median_lead_s"),
+                         "FA_per_hour": e.get("false_alarms_per_hour")})
+    table = pd.DataFrame(rows)
+    print("\n" + table.round(3).to_string(index=False))
+    table.to_csv(args.out / "results.csv", index=False)
+    (args.out / "results.json").write_text(json.dumps(
+        {"config": {**vars(args), "data": str(data), "out": str(args.out), "spec": asdict(spec)},
+         "split": split, "history": history, "threshold": thr, "fi_threshold": fi_thr, "results": results},
+        indent=2, default=str))
+    print(f"\nsaved model and results to {args.out}")
+    return table
+
+
+if __name__ == "__main__":
+    main()

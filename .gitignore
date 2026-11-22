@@ -1,0 +1,9 @@
+# Datasets are downloaded by scripts/download_data.py and are never committed
+# (their licences allow reuse, but they're large and we cite the originals).
+data/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.DS_Store
