@@ -75,8 +75,11 @@ def convert_contest(zip_path: Path | None = None) -> Converted:
             n = len(df)
 
             if split == "train" and kind == "notype":
+                # Event marks only 1-2 samples per freeze, not its duration (checked on the
+                # Zenodo files), so these can't be used as per-sample labels: keep the signal
+                # (e.g. for pretraining) but mark it all unlabelled.
                 fog = df["Event"].to_numpy(np.int8)
-                valid = _bool(df["Valid"]) & _bool(df["Task"])
+                valid = np.zeros(n, bool)
                 ftype = np.where(fog == 1, 4, 0).astype(np.int8)
             elif split == "train":
                 sh, tu, wa = (df[c].to_numpy(np.int8) for c in ("StartHesitation", "Turn", "Walking"))

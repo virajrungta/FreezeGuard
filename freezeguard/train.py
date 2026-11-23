@@ -136,6 +136,10 @@ def main(argv=None):
     print(f"device={device} data={data} out={args.out} spec={spec}")
 
     samples, recs = load("contest", data)
+    # contest "notype" files only mark a sample or two per freeze (not its full extent), so
+    # the rest of each freeze would be labelled "no freeze". Leave them out of labelled data.
+    recs = recs[recs["dataset"] != "contest_notype"]
+    samples = samples[samples["recording_id"].isin(set(recs["recording_id"]))]
     split = split_subjects(recs, seed=args.seed)
     contest = recordings_from(samples, recs)
     del samples
