@@ -26,7 +26,7 @@ from torch.utils.data import DataLoader, Dataset
 from . import TARGET_HZ
 from .datasets import load
 from .metrics import event_metrics, pick_threshold, quiet_hours, window_metrics
-from .models import TinyFoGNet, freeze_index, n_params
+from .models import MODEL_NAMES, build_model, freeze_index, n_params
 from .paths import processed_dir
 from .windows import Recording, WindowSpec, fog_onsets, label_windows, recordings_from, split_subjects, stream_windows
 
@@ -125,6 +125,7 @@ def main(argv=None):
     ap.add_argument("--lead-max-s", type=float, default=5.0)
     ap.add_argument("--max-fa-per-hour", type=float, default=2.0)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--model", default="tinyfognet", choices=MODEL_NAMES, help="which network to train")
     args = ap.parse_args(argv)
 
     torch.manual_seed(args.seed)
@@ -158,8 +159,8 @@ def main(argv=None):
     loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
                         sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed))
 
-    model = TinyFoGNet().to(device)
-    print(f"model: {n_params(model):,} parameters")
+    model = build_model(args.model).to(device)
+    print(f"model: {args.model}, {n_params(model):,} parameters (~{n_params(model) / 1024:.0f} KB as int8)")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-3)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.epochs * len(loader))
     lossf = torch.nn.BCEWithLogitsLoss()
@@ -199,7 +200,7 @@ def main(argv=None):
     for r in results:
         for who in ("model", "freeze_index"):
             w, e = r[f"{who}_window"], r.get(f"{who}_events", {})
-            rows.append({"set": r["set"], "method": who, "subjects": r["subjects"],
+            rows.append({"set": r["set"], "method": args.model if who == "model" else who, "subjects": r["subjects"],
                          "AUPRC": w.get("auprc"), "AUROC": w.get("auroc"), "prevalence": w.get("prevalence"),
                          "freezes": e.get("freezes"), "sensitivity": e.get("sensitivity"),
                          "any_warning": e.get("any_warning"), "median_lead_s": e.get("median_lead_s"),

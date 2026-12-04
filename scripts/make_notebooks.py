@@ -120,6 +120,7 @@ you and your partner can compare runs without overwriting each other. Putting yo
 the name helps."""),
     ("code", """\
 RUN_NAME = "baseline_v1"     # e.g. "vr_lead3s" (your initials + what you changed)
+MODEL = "tinyfognet"         # "tinyfognet" (reference) or "my_cnn" (your design in freezeguard/my_cnn.py)
 EPOCHS = 15
 WINDOWS_PER_EPOCH = 200_000
 WIN_S = 4.0                  # seconds of signal the model sees
@@ -133,6 +134,7 @@ table = train.main([
     "--data", DATA, "--out", OUT, "--epochs", str(EPOCHS), "--windows-per-epoch", str(WINDOWS_PER_EPOCH),
     "--win-s", str(WIN_S), "--lead-min-s", str(LEAD_MIN_S), "--lead-max-s", str(LEAD_MAX_S),
     "--max-fa-per-hour", str(MAX_FA_PER_HOUR), "--seed", str(SEED), "--workers", "2",
+    "--model", MODEL,
 ])"""),
     ("md", """\
 ## How to read the results

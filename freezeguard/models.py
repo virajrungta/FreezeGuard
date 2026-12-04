@@ -52,3 +52,21 @@ class TinyFoGNet(nn.Module):
 
 def n_params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
+
+
+# --------------------------------------------------------------------------------------
+# Model registry: training picks a model by name (--model, or MODEL in the notebook).
+# --------------------------------------------------------------------------------------
+
+MODEL_NAMES = ("tinyfognet", "my_cnn")
+
+
+def build_model(name: str) -> nn.Module:
+    """Return a fresh, untrained model by name."""
+    if name == "tinyfognet":
+        return TinyFoGNet()
+    if name == "my_cnn":
+        from .my_cnn import MyCNN  # your own design, in freezeguard/my_cnn.py
+
+        return MyCNN()
+    raise ValueError(f"unknown model {name!r}; choose one of {MODEL_NAMES}")

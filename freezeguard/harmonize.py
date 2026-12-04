@@ -66,8 +66,21 @@ def to_common(
     acc: (n, 3) array in g, columns (v, ml, ap) already in the common orientation.
     Labels are resampled by nearest neighbour, so they stay 0/1.
     """
-    acc = np.asarray(acc, dtype=np.float64)
+    acc = np.asarray(acc, dtype=np.float64).copy()
     n = len(acc)
+    valid = np.asarray(valid, dtype=bool).copy()
+    # Sensor dropouts (NaN/inf, e.g. in FoG-STAR) would spread through the resampling filter.
+    # Fill them by linear interpolation so filtering works, and mark them (plus 0.25 s either
+    # side, to cover the filter's reach) as unlabelled so they're never trained or scored on.
+    finite = np.isfinite(acc).all(axis=1)
+    if not finite.all():
+        idx = np.arange(n)
+        for c in range(acc.shape[1]):
+            ok = np.isfinite(acc[:, c])
+            acc[:, c] = np.interp(idx, idx[ok], acc[ok, c]) if ok.any() else 0.0
+        pad = max(1, int(round(0.25 * source_hz)))
+        bad = np.convolve(~finite, np.ones(2 * pad + 1), mode="same") > 0
+        valid &= ~bad
     ratio = Fraction(TARGET_HZ / source_hz).limit_denominator(1000)
     if ratio == 1:
         out = acc

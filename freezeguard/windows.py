@@ -60,12 +60,19 @@ def recordings_from(samples: pd.DataFrame, recs: pd.DataFrame) -> list[Recording
     out = []
     for rid, g in samples.groupby("recording_id", observed=True, sort=False):
         valid = g["valid"].to_numpy(bool)
+        x = g[["acc_v", "acc_ml", "acc_ap"]].to_numpy(np.float32).T.copy()
+        # Safety net for data built before harmonize.to_common handled sensor dropouts:
+        # missing samples become unlabelled zeros, so they can't turn scores into NaN.
+        bad = ~np.isfinite(x).all(axis=0)
+        if bad.any():
+            valid = valid & ~bad
+            x[:, bad] = 0.0
         out.append(
             Recording(
                 recording_id=str(rid),
                 subject_id=str(info.at[rid, "subject_id"]),
                 dataset=str(info.at[rid, "dataset"]),
-                x=g[["acc_v", "acc_ml", "acc_ap"]].to_numpy(np.float32).T.copy(),
+                x=x,
                 fog=(g["fog"].to_numpy() == 1) & valid,
                 valid=valid,
             )
