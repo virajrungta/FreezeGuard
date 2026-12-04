@@ -62,8 +62,9 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
                 leads.append(o - before.min())
                 if np.any(before <= o - lead_min_s):
                     warned += 1
+        any_onsets = np.asarray(s.get("all_onsets_s", onsets))
         for a in alarms:
-            if not np.any((onsets > a) & (onsets <= a + lead_max_s)):
+            if not np.any((any_onsets > a) & (any_onsets <= a + lead_max_s)):
                 false_alarms += 1
     return {
         "threshold": float(threshold),
@@ -81,7 +82,10 @@ def pick_threshold(streams: list[dict], lead_min_s: float, lead_max_s: float,
     """Highest-sensitivity threshold that keeps false alarms at or under the limit.
     Pick it on validation data, then apply it unchanged to the test sets."""
     all_scores = np.concatenate([s["scores"][s["usable"]] for s in streams])
-    candidates = np.unique(np.quantile(all_scores, np.linspace(0.5, 0.9999, 120)))
+    # Dense near the top: a few alarms an hour is only ~0.1% of windows, so evenly spaced
+    # quantiles would skip straight past budgets of 1-10 alarms an hour.
+    qs = 1 - np.logspace(-5, np.log10(0.5), 300)
+    candidates = np.unique(np.quantile(all_scores, qs))
     best = None
     for thr in candidates[::-1]:  # high threshold (few alarms) -> low
         m = event_metrics(streams, thr, lead_min_s, lead_max_s, refractory_s)

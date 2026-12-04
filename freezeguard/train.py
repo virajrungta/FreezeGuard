@@ -95,7 +95,8 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
             "scores": scores,
             "fi": freeze_index(X),
             "usable": valid & ~in_fog,
-            "onsets_s": fog_onsets(r) / TARGET_HZ,
+            "onsets_s": fog_onsets(r, spec.min_gap_s) / TARGET_HZ,  # freezes we try to warn about
+            "all_onsets_s": fog_onsets(r) / TARGET_HZ,  # any freeze: an alarm before one isn't false
             "quiet_h": quiet_hours(r.fog, r.valid),
         })
     return streams
@@ -142,6 +143,8 @@ def main(argv=None):
     ap.add_argument("--weight-decay", type=float, default=1e-3)
     ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
     ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong"))
+    ap.add_argument("--min-gap-s", type=float, default=0.0,
+                    help="only predict freezes after this many freeze-free seconds (0 = all freezes)")
     ap.add_argument("--task", default="predict", choices=("predict", "detect"),
                     help="detect = sanity check: is a freeze happening now? (window metrics only)")
     args = ap.parse_args(argv)
@@ -149,7 +152,7 @@ def main(argv=None):
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s)
+    spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s, min_gap_s=args.min_gap_s)
     data = args.data or processed_dir()
     args.out.mkdir(parents=True, exist_ok=True)
     print(f"device={device} data={data} out={args.out} spec={spec}")

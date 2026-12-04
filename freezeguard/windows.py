@@ -27,6 +27,9 @@ class WindowSpec:
     hop_s: float = 0.5
     lead_min_s: float = 2.0
     lead_max_s: float = 5.0
+    # >0: only predict freezes that follow at least this many seconds without freezing
+    # ("first freeze after normal walking"); freezes in a quick burst are left out.
+    min_gap_s: float = 0.0
 
     @property
     def win(self) -> int:
@@ -99,6 +102,14 @@ def label_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.ndar
     invalid = _window_sum(ci, ends - spec.win, ends + spec.lead_max) > 0
     fog_ahead = _window_sum(cf, ends + spec.lead_min, ends + spec.lead_max) > 0
     keep = ~(fog_in_window | fog_too_soon | invalid)
+    if spec.min_gap_s > 0:
+        # Positive only if the freeze ahead starts after a long enough freeze-free stretch;
+        # windows before a burst freeze are left out rather than called negative.
+        first = np.zeros(n + 1, np.int64)
+        first[fog_onsets(rec, spec.min_gap_s)] = 1
+        cfirst = np.concatenate([[0], np.cumsum(first[:n])])
+        first_ahead = _window_sum(cfirst, ends + spec.lead_min, ends + spec.lead_max) > 0
+        keep &= ~(fog_ahead & ~first_ahead)
     return ends[keep], fog_ahead[keep].astype(np.int8)
 
 
@@ -133,11 +144,17 @@ def stream_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.nda
     return ends, _window_sum(ci, ends - spec.win, ends) == 0
 
 
-def fog_onsets(rec: Recording) -> np.ndarray:
-    """Sample indices where a labelled freeze begins after labelled non-freezing."""
+def fog_onsets(rec: Recording, min_gap_s: float = 0.0) -> np.ndarray:
+    """Sample indices where a labelled freeze begins after labelled non-freezing.
+    min_gap_s > 0 keeps only onsets with no freezing in the min_gap_s seconds before."""
     f = rec.fog
     prev_ok = np.concatenate([[False], rec.valid[:-1] & ~f[:-1]])
-    return np.flatnonzero(f & prev_ok)
+    on = np.flatnonzero(f & prev_ok)
+    if min_gap_s > 0 and len(on):
+        gap = int(round(min_gap_s * TARGET_HZ))
+        cf = np.concatenate([[0], np.cumsum(f, dtype=np.int64)])
+        on = on[(cf[on] - cf[np.maximum(on - gap, 0)]) == 0]
+    return on
 
 
 def split_subjects(
