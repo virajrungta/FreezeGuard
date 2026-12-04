@@ -32,8 +32,8 @@ def window_metrics(y: np.ndarray, p: np.ndarray) -> dict:
 def alarms_from_scores(times_s: np.ndarray, scores: np.ndarray, usable: np.ndarray,
                        threshold: float, refractory_s: float) -> np.ndarray:
     alarms, quiet_until = [], -np.inf
-    for t, s, ok in zip(times_s, scores, usable):
-        if ok and s >= threshold and t >= quiet_until:
+    for t in np.asarray(times_s)[np.asarray(usable, bool) & (np.asarray(scores) >= threshold)]:
+        if t >= quiet_until:
             alarms.append(t)
             quiet_until = t + refractory_s
     return np.asarray(alarms)
@@ -48,10 +48,11 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
         onsets_s  freeze start times (s)
         quiet_h   hours of valid non-freezing time in the recording
     """
-    warned = warned_any = n_onsets = false_alarms = 0
+    warned = warned_any = n_onsets = false_alarms = n_alarms = 0
     leads, hours = [], 0.0
     for s in streams:
         alarms = alarms_from_scores(s["times_s"], s["scores"], s["usable"], threshold, refractory_s)
+        n_alarms += len(alarms)
         onsets = np.asarray(s["onsets_s"])
         hours += s["quiet_h"]
         n_onsets += len(onsets)
@@ -73,8 +74,63 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
         "any_warning": warned_any / n_onsets if n_onsets else float("nan"),
         "median_lead_s": float(np.median(leads)) if leads else float("nan"),
         "false_alarms_per_hour": false_alarms / hours if hours else float("nan"),
+        "precision": 1 - false_alarms / n_alarms if n_alarms else float("nan"),
         "hours": hours,
     }
+
+
+def detection_event_metrics(streams: list[dict], threshold: float, refractory_s: float = 5.0) -> dict:
+    """Device-style scores for DETECTION: buzz as soon as a freeze is under way.
+
+    streams also need: valid (window fully valid), fog_now (the window's last second is
+    mostly freezing) and all_onsets_s. An alarm is correct if the person is freezing when it
+    fires; any other alarm is false. For each freeze: how soon after it starts is the first
+    alarm (counting only alarms within 5 s of the start)?"""
+    n_onsets = within_1 = within_2 = false_alarms = n_long = long_within_2 = n_alarms = 0
+    delays, hours = [], 0.0
+    for s in streams:
+        t = np.asarray(s["times_s"])
+        alarms = alarms_from_scores(t, s["scores"], s["valid"], threshold, refractory_s)
+        idx = np.searchsorted(t, alarms)
+        n_alarms += len(alarms)
+        false_alarms += int((~np.asarray(s["fog_now"])[idx]).sum()) if len(idx) else 0
+        hours += s["quiet_h"]
+        lengths = s.get("onset_durations_s", np.zeros(len(s["all_onsets_s"])))
+        for o, length in zip(np.asarray(s["all_onsets_s"]), lengths):
+            n_onsets += 1
+            n_long += length >= 3.0
+            hit = alarms[(alarms >= o) & (alarms <= o + 5.0)]
+            if len(hit):
+                d = float(hit.min() - o)
+                delays.append(d)
+                within_1 += d <= 1.0
+                within_2 += d <= 2.0
+                long_within_2 += (length >= 3.0) and d <= 2.0
+    return {
+        "threshold": float(threshold),
+        "freezes": n_onsets,
+        "within_1s": within_1 / n_onsets if n_onsets else float("nan"),
+        "within_2s": within_2 / n_onsets if n_onsets else float("nan"),
+        "median_delay_s": float(np.median(delays)) if delays else float("nan"),
+        # freezes of 3 s or more: the ones a cue could still help with
+        "precision": 1 - false_alarms / n_alarms if n_alarms else float("nan"),
+        "long_freezes": int(n_long),
+        "long_within_2s": long_within_2 / n_long if n_long else float("nan"),
+        "false_alarms_per_hour": false_alarms / hours if hours else float("nan"),
+    }
+
+
+def pick_detection_threshold(streams: list[dict], max_false_alarms_per_hour: float = 2.0) -> dict:
+    """Threshold that buzzes within 2 s for the most freezes, within the false-alarm budget.
+    Pick it on validation data, then apply it unchanged to the test sets."""
+    all_scores = np.concatenate([s["scores"][s["valid"]] for s in streams])
+    qs = 1 - np.logspace(-5, np.log10(0.5), 200)
+    best = None
+    for thr in np.unique(np.quantile(all_scores, qs)):
+        m = detection_event_metrics(streams, thr)
+        if m["false_alarms_per_hour"] <= max_false_alarms_per_hour and (best is None or m["within_2s"] > best["within_2s"]):
+            best = m
+    return best or detection_event_metrics(streams, float(all_scores.max()))
 
 
 def pick_threshold(streams: list[dict], lead_min_s: float, lead_max_s: float,

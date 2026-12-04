@@ -25,7 +25,8 @@ from torch.utils.data import DataLoader, Dataset
 
 from . import TARGET_HZ
 from .datasets import load
-from .metrics import event_metrics, pick_threshold, quiet_hours, window_metrics
+from .metrics import (detection_event_metrics, event_metrics, pick_detection_threshold, pick_threshold, quiet_hours,
+                      window_metrics)
 from .models import MODEL_NAMES, build_model, freeze_index, n_params
 from .paths import processed_dir
 from .windows import (Recording, WindowSpec, fog_onsets, label_detect_windows, label_windows, recordings_from,
@@ -73,6 +74,13 @@ def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, se
                                                   replacement=True, generator=torch.Generator().manual_seed(seed))
 
 
+def _freeze_lengths(fog: np.ndarray, onsets: np.ndarray) -> np.ndarray:
+    """Length in samples of the freeze that starts at each onset."""
+    f = np.asarray(fog, bool)
+    ends = np.flatnonzero(np.diff(np.concatenate([f.astype(np.int8), [0]])) == -1) + 1
+    return np.array([ends[ends > o].min() - o for o in onsets], dtype=float) if len(onsets) else np.zeros(0)
+
+
 @torch.no_grad()
 def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch: int = 2048) -> list[dict]:
     """Run the model on every hop of every recording, like the belt would."""
@@ -84,6 +92,7 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
             continue
         cf = np.concatenate([[0], np.cumsum(r.fog)])
         in_fog = (cf[ends] - cf[ends - spec.win]) > 0
+        fog_now = (cf[ends] - cf[ends - TARGET_HZ]) >= TARGET_HZ / 2  # last second mostly freezing
         X = np.stack([r.x[:, e - spec.win : e] for e in ends])
         scores = np.concatenate([
             torch.sigmoid(model(torch.from_numpy(X[i : i + batch]).to(device))).cpu().numpy()
@@ -95,8 +104,11 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
             "scores": scores,
             "fi": freeze_index(X),
             "usable": valid & ~in_fog,
+            "valid": valid,
+            "fog_now": fog_now,
             "onsets_s": fog_onsets(r, spec.min_gap_s) / TARGET_HZ,  # freezes we try to warn about
             "all_onsets_s": fog_onsets(r) / TARGET_HZ,  # any freeze: an alarm before one isn't false
+            "onset_durations_s": _freeze_lengths(r.fog, fog_onsets(r)) / TARGET_HZ,
             "quiet_h": quiet_hours(r.fog, r.valid),
         })
     return streams
@@ -117,9 +129,13 @@ def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None,
            "model_window": window_metrics(ds.y, np.array(p)),
            "freeze_index_window": window_metrics(ds.y, np.array(pfi))}
     if threshold is not None:
-        res["model_events"] = event_metrics(streams, threshold, spec.lead_min_s, spec.lead_max_s)
         fi_streams = [{**s, "scores": s["fi"]} for s in streams]
-        res["freeze_index_events"] = event_metrics(fi_streams, fi_threshold, spec.lead_min_s, spec.lead_max_s)
+        if task == "detect":
+            res["model_events"] = detection_event_metrics(streams, threshold)
+            res["freeze_index_events"] = detection_event_metrics(fi_streams, fi_threshold)
+        else:
+            res["model_events"] = event_metrics(streams, threshold, spec.lead_min_s, spec.lead_max_s)
+            res["freeze_index_events"] = event_metrics(fi_streams, fi_threshold, spec.lead_min_s, spec.lead_max_s)
     return res, streams
 
 
@@ -211,6 +227,10 @@ def main(argv=None):
 
     model.load_state_dict(torch.load(args.out / "model.pt", map_location=device))
     thr = fi_thr = None
+    if args.task == "detect":
+        _, val_streams = evaluate("contest_val", model, by["val"], spec, device, task="detect")
+        thr = pick_detection_threshold(val_streams, args.max_fa_per_hour)["threshold"]
+        fi_thr = pick_detection_threshold([{**s, "scores": s["fi"]} for s in val_streams], args.max_fa_per_hour)["threshold"]
     if args.task == "predict":
         _, val_streams = evaluate("contest_val", model, by["val"], spec, device)
         thr = pick_threshold(val_streams, spec.lead_min_s, spec.lead_max_s, args.max_fa_per_hour)["threshold"]
@@ -230,7 +250,9 @@ def main(argv=None):
                          "AUPRC": w.get("auprc"), "AUROC": w.get("auroc"), "prevalence": w.get("prevalence"),
                          "freezes": e.get("freezes"), "sensitivity": e.get("sensitivity"),
                          "any_warning": e.get("any_warning"), "median_lead_s": e.get("median_lead_s"),
-                         "FA_per_hour": e.get("false_alarms_per_hour")})
+                         "FA_per_hour": e.get("false_alarms_per_hour"),
+                         "buzz_within_1s": e.get("within_1s"), "buzz_within_2s": e.get("within_2s"),
+                         "median_delay_s": e.get("median_delay_s")})
     table = pd.DataFrame(rows)
     print("\n" + table.round(3).to_string(index=False))
     table.to_csv(args.out / "results.csv", index=False)

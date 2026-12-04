@@ -22,12 +22,13 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from freezeguard.datasets import load  # noqa: E402
-from freezeguard.metrics import event_metrics, pick_threshold  # noqa: E402
+from freezeguard.metrics import (detection_event_metrics, event_metrics, pick_detection_threshold,  # noqa: E402
+                                 pick_threshold)
 from freezeguard.models import MODEL_NAMES, build_model  # noqa: E402
 from freezeguard.train import score_windows  # noqa: E402
 from freezeguard.windows import WindowSpec, recordings_from  # noqa: E402
 
-BUDGETS = (1, 2, 5, 10, 20, 40)
+BUDGETS = (2, 5, 10, 20, 40, 80, 160, 320)
 
 
 def main(argv=None):
@@ -36,6 +37,7 @@ def main(argv=None):
     ap.add_argument("--model", choices=MODEL_NAMES, required=True)
     ap.add_argument("--runs", type=Path, nargs="+", required=True)
     ap.add_argument("--out", type=Path, default=Path("alarm_tradeoff.csv"))
+    ap.add_argument("--freeze-index", action="store_true", help="score the freeze index instead of the model")
     args = ap.parse_args(argv)
 
     samples, recs = load("contest", args.data)
@@ -56,13 +58,30 @@ def main(argv=None):
         sets = {k: [r for r in contest if r.subject_id in set(v)] for k, v in res["split"].items() if k != "train"}
         sets.update(external)
         streams = {k: score_windows(model, v, spec, "cpu") for k, v in sets.items()}
+        if args.freeze_index:
+            streams = {k: [{**s, "scores": s["fi"]} for s in v] for k, v in streams.items()}
+        if cfg.get("task") == "detect":
+            for b in BUDGETS:
+                thr = pick_detection_threshold(streams["val"], b)["threshold"]
+                for name, st in streams.items():
+                    m = detection_event_metrics(st, thr)
+                    rows.append({"run": run.name, "budget_per_h": b, "set": name, "threshold": thr,
+                                 "sensitivity": m["within_2s"], "within_1s": m["within_1s"],
+                                 "median_delay_s": m["median_delay_s"], "fa_per_h": m["false_alarms_per_hour"],
+                                 "long_within_2s": m["long_within_2s"], "long_freezes": m["long_freezes"],
+                                 "precision": m["precision"],
+                                 "freezes": m["freezes"],
+                                 # random buzzing at the same rate lands in the 2 s after an onset this often
+                                 "random_sensitivity": 1 - np.exp(-m["false_alarms_per_hour"] * 2.0 / 3600)})
+            print("done", run.name, flush=True)
+            continue
         for b in BUDGETS:
             thr = pick_threshold(streams["val"], spec.lead_min_s, spec.lead_max_s, b)["threshold"]
             for name, st in streams.items():
                 m = event_metrics(st, thr, spec.lead_min_s, spec.lead_max_s)
                 rows.append({"run": run.name, "budget_per_h": b, "set": name, "threshold": thr,
                              "sensitivity": m["sensitivity"], "any_warning": m["any_warning"],
-                             "fa_per_h": m["false_alarms_per_hour"], "freezes": m["freezes"],
+                             "fa_per_h": m["false_alarms_per_hour"], "freezes": m["freezes"], "precision": m["precision"],
                              # random buzzing at the same rate lands in a 3 s window this often
                              "random_sensitivity": 1 - np.exp(-m["false_alarms_per_hour"] * (spec.lead_max_s - spec.lead_min_s) / 3600)})
         print("done", run.name, flush=True)
