@@ -61,12 +61,13 @@ def n_params(model: nn.Module) -> int:
 MODEL_NAMES = ("tinyfognet", "my_cnn")
 
 
-def build_model(name: str) -> nn.Module:
-    """Return a fresh, untrained model by name."""
+def build_model(name: str, dropout: float | None = None) -> nn.Module:
+    """Return a fresh, untrained model by name. dropout=None keeps the model's default."""
+    kw = {} if dropout is None else {"dropout": dropout}
     if name == "tinyfognet":
-        return TinyFoGNet()
+        return TinyFoGNet(**kw)
     if name == "my_cnn":
         from .my_cnn import MyCNN  # your own design, in freezeguard/my_cnn.py
 
-        return MyCNN()
+        return MyCNN(**kw)
     raise ValueError(f"unknown model {name!r}; choose one of {MODEL_NAMES}")

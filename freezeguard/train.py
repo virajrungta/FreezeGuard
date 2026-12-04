@@ -28,15 +28,19 @@ from .datasets import load
 from .metrics import event_metrics, pick_threshold, quiet_hours, window_metrics
 from .models import MODEL_NAMES, build_model, freeze_index, n_params
 from .paths import processed_dir
-from .windows import Recording, WindowSpec, fog_onsets, label_windows, recordings_from, split_subjects, stream_windows
+from .windows import (Recording, WindowSpec, fog_onsets, label_detect_windows, label_windows, recordings_from,
+                      split_subjects, stream_windows)
 
 
 class Windows(Dataset):
-    def __init__(self, recs: list[Recording], spec: WindowSpec, augment: bool = False):
+    def __init__(self, recs: list[Recording], spec: WindowSpec, augment: str = "none", task: str = "predict"):
+        """augment: "none", "basic" (axis sign flips, +-10% scaling) or "strong" (basic plus a
+        random shift of up to 0.25 s, per-axis scaling and a little sensor noise)."""
         self.recs, self.spec, self.augment = recs, spec, augment
+        labeller = label_detect_windows if task == "detect" else label_windows
         idx, ys = [], []
         for i, r in enumerate(recs):
-            ends, y = label_windows(r, spec)
+            ends, y = labeller(r, spec)
             idx.append(np.column_stack([np.full(len(ends), i), ends]))
             ys.append(y)
         self.index = np.concatenate(idx) if idx else np.zeros((0, 2), np.int64)
@@ -47,11 +51,18 @@ class Windows(Dataset):
 
     def __getitem__(self, k: int):
         i, e = self.index[k]
-        x = self.recs[i].x[:, e - self.spec.win : e].copy()
-        if self.augment:
+        r = self.recs[i]
+        if self.augment == "strong":
+            # Shift the window by up to 0.25 s (16 samples), staying inside the recording.
+            e = int(np.clip(e + np.random.randint(-16, 17), self.spec.win, r.x.shape[1]))
+        x = r.x[:, e - self.spec.win : e].copy()
+        if self.augment in ("basic", "strong"):
             # Horizontal axis signs differ between datasets/belt positions: randomise them.
             x[1:] *= np.random.choice([-1.0, 1.0], size=(2, 1)).astype(np.float32)
             x *= np.float32(np.random.uniform(0.9, 1.1))
+        if self.augment == "strong":
+            x *= np.random.uniform(0.9, 1.1, size=(3, 1)).astype(np.float32)
+            x += np.random.normal(0, 0.01, size=x.shape).astype(np.float32)
         return torch.from_numpy(x), torch.tensor(float(self.y[k]))
 
 
@@ -90,8 +101,8 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
     return streams
 
 
-def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None) -> tuple[dict, list[dict]]:
-    ds = Windows(recs, spec)
+def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None, task="predict") -> tuple[dict, list[dict]]:
+    ds = Windows(recs, spec, task=task)
     streams = score_windows(model, recs, spec, device)
     # window-level: look up the score for each labelled window
     lookup = {s["recording_id"]: s for s in streams}
@@ -126,6 +137,13 @@ def main(argv=None):
     ap.add_argument("--max-fa-per-hour", type=float, default=2.0)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--model", default="tinyfognet", choices=MODEL_NAMES, help="which network to train")
+    ap.add_argument("--patience", type=int, default=0,
+                    help="stop after this many epochs without a better val AUPRC (0 = never stop early)")
+    ap.add_argument("--weight-decay", type=float, default=1e-3)
+    ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
+    ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong"))
+    ap.add_argument("--task", default="predict", choices=("predict", "detect"),
+                    help="detect = sanity check: is a freeze happening now? (window metrics only)")
     args = ap.parse_args(argv)
 
     torch.manual_seed(args.seed)
@@ -153,19 +171,19 @@ def main(argv=None):
         except FileNotFoundError:
             print(f"  ({name} not found in {data}; skipping)")
 
-    train_ds = Windows(by["train"], spec, augment=True)
+    train_ds = Windows(by["train"], spec, augment=args.augment, task=args.task)
     print(f"train: {len(train_ds):,} windows, {int(train_ds.y.sum()):,} positive, "
           f"{len(split['train'])} subjects")
     loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
                         sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed))
 
-    model = build_model(args.model).to(device)
+    model = build_model(args.model, dropout=args.dropout).to(device)
     print(f"model: {args.model}, {n_params(model):,} parameters (~{n_params(model) / 1024:.0f} KB as int8)")
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-3)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.epochs * len(loader))
     lossf = torch.nn.BCEWithLogitsLoss()
 
-    best, history = -1.0, []
+    best, best_epoch, history = -1.0, 0, []
     for epoch in range(1, args.epochs + 1):
         model.train()
         t0, total = time.time(), 0.0
@@ -177,23 +195,28 @@ def main(argv=None):
             opt.step()
             sched.step()
             total += loss.item() * len(y)
-        val, _ = evaluate("contest_val", model, by["val"], spec, device)
+        val, _ = evaluate("contest_val", model, by["val"], spec, device, task=args.task)
         auprc = val["model_window"].get("auprc", float("nan"))
         history.append({"epoch": epoch, "train_loss": total / len(loader.sampler), "val_auprc": auprc})
         print(f"epoch {epoch:2d}  loss {history[-1]['train_loss']:.4f}  val AUPRC {auprc:.3f}  ({time.time() - t0:.0f}s)", flush=True)
         if auprc > best:
-            best = auprc
+            best, best_epoch = auprc, epoch
             torch.save(model.state_dict(), args.out / "model.pt")
+        elif args.patience and epoch - best_epoch >= args.patience:
+            print(f"early stop: no better val AUPRC since epoch {best_epoch}")
+            break
 
     model.load_state_dict(torch.load(args.out / "model.pt", map_location=device))
-    _, val_streams = evaluate("contest_val", model, by["val"], spec, device)
-    thr = pick_threshold(val_streams, spec.lead_min_s, spec.lead_max_s, args.max_fa_per_hour)["threshold"]
-    fi_thr = pick_threshold([{**s, "scores": s["fi"]} for s in val_streams],
-                            spec.lead_min_s, spec.lead_max_s, args.max_fa_per_hour)["threshold"]
+    thr = fi_thr = None
+    if args.task == "predict":
+        _, val_streams = evaluate("contest_val", model, by["val"], spec, device)
+        thr = pick_threshold(val_streams, spec.lead_min_s, spec.lead_max_s, args.max_fa_per_hour)["threshold"]
+        fi_thr = pick_threshold([{**s, "scores": s["fi"]} for s in val_streams],
+                                spec.lead_min_s, spec.lead_max_s, args.max_fa_per_hour)["threshold"]
 
     results = []
     for name, rs in [("contest_val", by["val"]), ("contest_test", by["test"]), *external.items()]:
-        res, _ = evaluate(name, model, rs, spec, device, thr, fi_thr)
+        res, _ = evaluate(name, model, rs, spec, device, thr, fi_thr, task=args.task)
         results.append(res)
 
     rows = []
@@ -210,7 +233,7 @@ def main(argv=None):
     table.to_csv(args.out / "results.csv", index=False)
     (args.out / "results.json").write_text(json.dumps(
         {"config": {**vars(args), "data": str(data), "out": str(args.out), "spec": asdict(spec)},
-         "split": split, "history": history, "threshold": thr, "fi_threshold": fi_thr, "results": results},
+         "split": split, "history": history, "best_epoch": best_epoch, "threshold": thr, "fi_threshold": fi_thr, "results": results},
         indent=2, default=str))
     print(f"\nsaved model and results to {args.out}")
     return table

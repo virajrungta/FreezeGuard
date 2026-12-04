@@ -102,6 +102,28 @@ def label_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.ndar
     return ends[keep], fog_ahead[keep].astype(np.int8)
 
 
+def label_detect_windows(rec: Recording, spec: WindowSpec, tail_s: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+    """DETECTION sanity check (not the project's task): is the person freezing right now?
+
+    For a window ending at time e:
+      * positive  if at least half of the last `tail_s` seconds is freezing
+      * negative  if there's no freezing anywhere in the window
+      * excluded  otherwise (a freeze earlier in the window), or if anything is invalid.
+    Uses the same window grid as stream_windows, so scores can be looked up the same way."""
+    n = rec.x.shape[1]
+    ends = np.arange(spec.win, n + 1, spec.hop)
+    if len(ends) == 0:
+        return ends, ends.astype(np.int8)
+    tail = int(round(tail_s * TARGET_HZ))
+    cf = np.concatenate([[0], np.cumsum(rec.fog, dtype=np.int64)])
+    ci = np.concatenate([[0], np.cumsum(~rec.valid, dtype=np.int64)])
+    invalid = _window_sum(ci, ends - spec.win, ends) > 0
+    fog_tail = _window_sum(cf, ends - tail, ends) >= tail / 2
+    fog_any = _window_sum(cf, ends - spec.win, ends) > 0
+    keep = ~invalid & (fog_tail | ~fog_any)
+    return ends[keep], fog_tail[keep].astype(np.int8)
+
+
 def stream_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.ndarray]:
     """Every window position (for running the model like the device would), with a flag
     saying whether the window is fully valid. Used for event-level evaluation."""
