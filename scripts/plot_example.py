@@ -46,7 +46,7 @@ def main(argv=None):
     res = json.loads((args.run / "results.json").read_text())
     cfg = res["config"]
     spec = WindowSpec(win_s=cfg["win_s"], lead_min_s=cfg["lead_min_s"], lead_max_s=cfg["lead_max_s"],
-                       min_gap_s=cfg.get("min_gap_s", 0.0))
+                       min_gap_s=cfg.get("min_gap_s", 0.0), onset_only_s=cfg.get("onset_only_s", 0.0))
     model = build_model(args.model)
     model.load_state_dict(torch.load(args.run / "model.pt", map_location="cpu"))
 

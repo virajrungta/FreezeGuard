@@ -30,6 +30,10 @@ class WindowSpec:
     # >0: only predict freezes that follow at least this many seconds without freezing
     # ("first freeze after normal walking"); freezes in a quick burst are left out.
     min_gap_s: float = 0.0
+    # detection only, >0: a freezing window counts as positive only if the freeze started
+    # within this many seconds; windows deeper into a freeze are left out. Teaches the model
+    # to recognise the START of a freeze rather than the middle of a long one.
+    onset_only_s: float = 0.0
 
     @property
     def win(self) -> int:
@@ -132,6 +136,12 @@ def label_detect_windows(rec: Recording, spec: WindowSpec, tail_s: float = 1.0) 
     fog_tail = _window_sum(cf, ends - tail, ends) >= tail / 2
     fog_any = _window_sum(cf, ends - spec.win, ends) > 0
     keep = ~invalid & (fog_tail | ~fog_any)
+    if spec.onset_only_s > 0:
+        start = np.zeros(n + 1, np.int64)
+        start[fog_onsets(rec)] = 1
+        cs = np.concatenate([[0], np.cumsum(start[:n])])
+        recent = _window_sum(cs, ends - int(round(spec.onset_only_s * TARGET_HZ)), ends) > 0
+        keep &= ~(fog_tail & ~recent)
     return ends[keep], fog_tail[keep].astype(np.int8)
 
 

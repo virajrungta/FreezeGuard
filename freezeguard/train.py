@@ -161,6 +161,8 @@ def main(argv=None):
     ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong"))
     ap.add_argument("--min-gap-s", type=float, default=0.0,
                     help="only predict freezes after this many freeze-free seconds (0 = all freezes)")
+    ap.add_argument("--onset-only-s", type=float, default=0.0,
+                    help="detection: only freezes that started within this many seconds count as positive")
     ap.add_argument("--task", default="predict", choices=("predict", "detect"),
                     help="detect = sanity check: is a freeze happening now? (window metrics only)")
     args = ap.parse_args(argv)
@@ -168,7 +170,8 @@ def main(argv=None):
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s, min_gap_s=args.min_gap_s)
+    spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s, min_gap_s=args.min_gap_s,
+                       onset_only_s=args.onset_only_s)
     data = args.data or processed_dir()
     args.out.mkdir(parents=True, exist_ok=True)
     print(f"device={device} data={data} out={args.out} spec={spec}")
