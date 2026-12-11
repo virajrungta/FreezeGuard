@@ -148,6 +148,8 @@ def main(argv=None):
     ap.add_argument("--batch", type=int, default=512)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--split-seed", type=int, default=None,
+                    help="seed for the person split only (default: same as --seed); fix it to vary only training")
     ap.add_argument("--win-s", type=float, default=4.0)
     ap.add_argument("--lead-min-s", type=float, default=2.0)
     ap.add_argument("--lead-max-s", type=float, default=5.0)
@@ -181,7 +183,7 @@ def main(argv=None):
     # the rest of each freeze would be labelled "no freeze". Leave them out of labelled data.
     recs = recs[recs["dataset"] != "contest_notype"]
     samples = samples[samples["recording_id"].isin(set(recs["recording_id"]))]
-    split = split_subjects(recs, seed=args.seed)
+    split = split_subjects(recs, seed=args.seed if args.split_seed is None else args.split_seed)
     contest = recordings_from(samples, recs)
     del samples
     by = {k: [r for r in contest if r.subject_id in set(v)] for k, v in split.items()}
