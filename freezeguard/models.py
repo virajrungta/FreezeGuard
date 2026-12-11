@@ -58,7 +58,7 @@ def n_params(model: nn.Module) -> int:
 # Model registry: training picks a model by name (--model, or MODEL in the notebook).
 # --------------------------------------------------------------------------------------
 
-MODEL_NAMES = ("tinyfognet", "my_cnn")
+MODEL_NAMES = ("tinyfognet", "my_cnn", "large_cnn")
 
 
 def build_model(name: str, dropout: float | None = None) -> nn.Module:
@@ -70,4 +70,8 @@ def build_model(name: str, dropout: float | None = None) -> nn.Module:
         from .my_cnn import MyCNN  # your own design, in freezeguard/my_cnn.py
 
         return MyCNN(**kw)
+    if name == "large_cnn":
+        from .large_cnn import LargeCNN  # much larger residual CNN, freezeguard/large_cnn.py
+
+        return LargeCNN(**kw)
     raise ValueError(f"unknown model {name!r}; choose one of {MODEL_NAMES}")
