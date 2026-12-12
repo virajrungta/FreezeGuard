@@ -33,10 +33,21 @@ from .windows import (Recording, WindowSpec, fog_onsets, label_detect_windows, l
                       split_subjects, stream_windows)
 
 
+def _random_rotation(max_deg: float) -> np.ndarray:
+    """Rotation by a random angle up to max_deg about a random axis (Rodrigues' formula)."""
+    k = np.random.normal(size=3)
+    k /= np.linalg.norm(k)
+    a = np.deg2rad(np.random.uniform(0, max_deg))
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
+
+
 class Windows(Dataset):
     def __init__(self, recs: list[Recording], spec: WindowSpec, augment: str = "none", task: str = "predict"):
-        """augment: "none", "basic" (axis sign flips, +-10% scaling) or "strong" (basic plus a
-        random shift of up to 0.25 s, per-axis scaling and a little sensor noise)."""
+        """augment: "none", "basic" (axis sign flips, +-10% scaling), "strong" (basic plus a
+        random shift of up to 0.25 s, per-axis scaling and a little sensor noise) or "domain"
+        (strong, but with signal strength varied 0.6-1.6x, per-axis 0.8-1.25x and the sensor
+        tilted up to 15 degrees, so the model sees belts and people unlike the contest data)."""
         self.recs, self.spec, self.augment = recs, spec, augment
         labeller = label_detect_windows if task == "detect" else label_windows
         idx, ys = [], []
@@ -53,14 +64,19 @@ class Windows(Dataset):
     def __getitem__(self, k: int):
         i, e = self.index[k]
         r = self.recs[i]
-        if self.augment == "strong":
+        if self.augment in ("strong", "domain"):
             # Shift the window by up to 0.25 s (16 samples), staying inside the recording.
             e = int(np.clip(e + np.random.randint(-16, 17), self.spec.win, r.x.shape[1]))
         x = r.x[:, e - self.spec.win : e].copy()
-        if self.augment in ("basic", "strong"):
+        if self.augment in ("basic", "strong", "domain"):
             # Horizontal axis signs differ between datasets/belt positions: randomise them.
             x[1:] *= np.random.choice([-1.0, 1.0], size=(2, 1)).astype(np.float32)
             x *= np.float32(np.random.uniform(0.9, 1.1))
+        if self.augment == "domain":
+            x = (_random_rotation(15.0) @ x).astype(np.float32)
+            x *= np.float32(np.exp(np.random.uniform(np.log(0.6), np.log(1.6))))
+            x *= np.exp(np.random.uniform(np.log(0.8), np.log(1.25), size=(3, 1))).astype(np.float32)
+            x += np.random.normal(0, 0.01, size=x.shape).astype(np.float32)
         if self.augment == "strong":
             x *= np.random.uniform(0.9, 1.1, size=(3, 1)).astype(np.float32)
             x += np.random.normal(0, 0.01, size=x.shape).astype(np.float32)
@@ -160,7 +176,7 @@ def main(argv=None):
                     help="stop after this many epochs without a better val AUPRC (0 = never stop early)")
     ap.add_argument("--weight-decay", type=float, default=1e-3)
     ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
-    ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong"))
+    ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong", "domain"))
     ap.add_argument("--min-gap-s", type=float, default=0.0,
                     help="only predict freezes after this many freeze-free seconds (0 = all freezes)")
     ap.add_argument("--onset-only-s", type=float, default=0.0,
