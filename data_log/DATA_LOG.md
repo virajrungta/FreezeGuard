@@ -1,0 +1,74 @@
+# FreezeGuard data log
+
+Last updated 2026-12-19 20:30. Based on commit 3478e77 of virajrungta/FreezeGuard.
+Every number is in `trials.csv`; original output files are in `results/`; my scripts and code edits are in `code/`.
+
+## Changes
+
+| Date | Change | Why |
+|---|---|---|
+| 2026-12-19 | Trainer and experiment 27 can use the Apple GPU (`FG_DEVICE` setting) | The code only supported NVIDIA GPUs. Doesn't change the method. |
+| 2026-12-19 | FoG-STAR: filled gaps up to 0.25 s, split recordings at longer ones, dropped pieces under 6 s | Avoids inventing walking data. Keeps 278,834 of 329,027 samples and 78 of 101 freezes. |
+| 2026-12-19 | Repeated experiments 24, 26 and 28 with nothing removed | Checks whether the gap handling changed the findings. |
+| 2026-12-19 | Training settings chosen: up to 15 epochs, stop after 5 without improvement, weight decay 0.01, 3 seeds, 80 false alarms/hour budget | The original run settings aren't recorded in the repo. |
+| 2026-12-19 | Added a test that smooths detector scores before buzzing (`code/smooth.py`) | To see if it cuts false alarms. Queued, no result yet. |
+| 2026-12-19 | Experiment 25 left out | Needs a separate dataset that hasn't been approved for download. |
+| 2026-12-19 | Warning: ignore the `back` rows in `results/sens_exp24/results.csv` | With nothing removed, the script had no complete belt data and scored the ankle features under that label. Left out of `trials.csv`. |
+
+
+## Trials finished
+
+| trial | finished | data | rows |
+|---|---|---|---|
+| Exp 24 sensors (gaps removed) | 2026-12-19 20:23 | FoG-STAR: 22 people, 78 of 101 freezes | 12 |
+| Exp 26 gait signs (gaps removed) | 2026-12-19 20:18 | FoG-STAR: 22 people, 78 of 101 freezes | 12 |
+| Exp 26 prediction while walking (gaps removed) | 2026-12-19 20:19 | FoG-STAR: 22 people, 78 of 101 freezes | 4 |
+| Exp 28 turn context (gaps removed) | 2026-12-19 20:24 | FoG-STAR: 22 people, 78 of 101 freezes | 20 |
+| Exp 24 sensors (nothing removed) | 2026-12-19 20:26 | FoG-STAR: 22 people, all recordings | 6 |
+| Exp 26 gait signs (nothing removed) | 2026-12-19 20:24 | FoG-STAR: 22 people, all recordings | 12 |
+| Exp 26 prediction while walking (nothing removed) | 2026-12-19 20:25 | FoG-STAR: 22 people, all recordings | 4 |
+| Exp 28 turn context (nothing removed) | 2026-12-19 20:28 | FoG-STAR: 22 people, all recordings | 20 |
+| Exp 28 buzz on every turn | 2026-12-19 20:24 | FoG-STAR: 78 freezes | 9 |
+
+## Main sensor results (AUROC: 0.5 = chance, 1.0 = perfect)
+
+| trial | item | value | low95 | high95 |
+|---|---|---|---|---|
+| Exp 24 sensors (gaps removed) | detect: movement only (back) | 0.7206 | 0.6549 | 0.8077 |
+| Exp 24 sensors (gaps removed) | detect: back | 0.8239 | 0.7707 | 0.8934 |
+| Exp 24 sensors (gaps removed) | detect: ankles | 0.8292 | 0.777 | 0.8933 |
+| Exp 24 sensors (gaps removed) | detect: ankles + gyro | 0.8724 | 0.828 | 0.9251 |
+| Exp 24 sensors (gaps removed) | detect: wrist | 0.8159 | 0.7225 | 0.8758 |
+| Exp 24 sensors (gaps removed) | detect: all sensors | 0.8939 | 0.8536 | 0.9437 |
+| Exp 24 sensors (gaps removed) | predict: movement only (back) | 0.5738 | 0.497 | 0.6623 |
+| Exp 24 sensors (gaps removed) | predict: back | 0.6195 | 0.5439 | 0.7181 |
+| Exp 24 sensors (gaps removed) | predict: ankles | 0.7205 | 0.6124 | 0.8074 |
+| Exp 24 sensors (gaps removed) | predict: ankles + gyro | 0.7341 | 0.6188 | 0.8114 |
+| Exp 24 sensors (gaps removed) | predict: wrist | 0.677 | 0.5639 | 0.7635 |
+| Exp 24 sensors (gaps removed) | predict: all sensors | 0.7182 | 0.5812 | 0.8028 |
+| Exp 28 turn context (gaps removed) | all moments: belt | 0.6195 | 0.5439 | 0.7181 |
+| Exp 28 turn context (gaps removed) | all moments: belt + gyro context | 0.7004 | 0.5983 | 0.796 |
+| Exp 28 turn context (gaps removed) | all moments: belt + task & activity (video) | 0.6262 | 0.5483 | 0.7283 |
+| Exp 28 turn context (gaps removed) | all moments: belt + gyro + task & activity | 0.7104 | 0.6095 | 0.8075 |
+| Exp 28 turn context (gaps removed) | all moments: belt + all + turn ahead (oracle) | 0.7931 | 0.6948 | 0.8722 |
+| Exp 28 turn context (gaps removed) | all moments: ankles | 0.7545 | 0.6512 | 0.8487 |
+| Exp 28 turn context (gaps removed) | all moments: ankles + gyro context | 0.757 | 0.6427 | 0.8527 |
+| Exp 28 turn context (gaps removed) | all moments: ankles + gyro + task & activity | 0.7613 | 0.6372 | 0.86 |
+| Exp 28 turn context (gaps removed) | all moments: context only (gyro + task & activity) | 0.7127 | 0.5996 | 0.7922 |
+| Exp 28 turn context (gaps removed) | all moments: turn ahead only (oracle) | 0.7666 | 0.7108 | 0.8306 |
+| Exp 24 sensors (nothing removed) | detect: ankles | 0.8428 | 0.7978 | 0.8972 |
+| Exp 24 sensors (nothing removed) | detect: ankles + gyro | 0.8726 | 0.8304 | 0.9177 |
+| Exp 24 sensors (nothing removed) | detect: wrist | 0.8155 | 0.7505 | 0.8642 |
+| Exp 24 sensors (nothing removed) | predict: ankles | 0.719 | 0.6183 | 0.8063 |
+| Exp 24 sensors (nothing removed) | predict: ankles + gyro | 0.7168 | 0.6217 | 0.802 |
+| Exp 24 sensors (nothing removed) | predict: wrist | 0.6345 | 0.548 | 0.6993 |
+| Exp 28 turn context (nothing removed) | all moments: belt | 0.672 | 0.6033 | 0.7572 |
+| Exp 28 turn context (nothing removed) | all moments: belt + gyro context | 0.7375 | 0.6588 | 0.8185 |
+| Exp 28 turn context (nothing removed) | all moments: belt + task & activity (video) | 0.6992 | 0.6301 | 0.7785 |
+| Exp 28 turn context (nothing removed) | all moments: belt + gyro + task & activity | 0.7387 | 0.6572 | 0.8215 |
+| Exp 28 turn context (nothing removed) | all moments: belt + all + turn ahead (oracle) | 0.8253 | 0.7459 | 0.8901 |
+| Exp 28 turn context (nothing removed) | all moments: ankles | 0.7312 | 0.6322 | 0.8245 |
+| Exp 28 turn context (nothing removed) | all moments: ankles + gyro context | 0.7445 | 0.6396 | 0.8409 |
+| Exp 28 turn context (nothing removed) | all moments: ankles + gyro + task & activity | 0.7476 | 0.6365 | 0.8472 |
+| Exp 28 turn context (nothing removed) | all moments: context only (gyro + task & activity) | 0.719 | 0.6325 | 0.7909 |
+| Exp 28 turn context (nothing removed) | all moments: turn ahead only (oracle) | 0.7743 | 0.7247 | 0.83 |

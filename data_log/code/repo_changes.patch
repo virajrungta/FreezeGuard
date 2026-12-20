@@ -1,0 +1,26 @@
+diff --git a/freezeguard/train.py b/freezeguard/train.py
+index 90b51de..43804b6 100644
+--- a/freezeguard/train.py
++++ b/freezeguard/train.py
+@@ -187,7 +187,7 @@ def main(argv=None):
+ 
+     torch.manual_seed(args.seed)
+     np.random.seed(args.seed)
+-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    device = torch.device(__import__("os").environ.get("FG_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
+     spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s, min_gap_s=args.min_gap_s,
+                        onset_only_s=args.onset_only_s)
+     data = args.data or processed_dir()
+diff --git a/scripts/models_exp27.py b/scripts/models_exp27.py
+index 0ed7614..29de531 100644
+--- a/scripts/models_exp27.py
++++ b/scripts/models_exp27.py
+@@ -342,7 +342,7 @@ def main(argv=None):
+     ap.add_argument("--out", type=Path, default=Path("outputs/exp27"))
+     args = ap.parse_args(argv)
+     args.out.mkdir(parents=True, exist_ok=True)
+-    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    dev = torch.device(__import__("os").environ.get("FG_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
+ 
+     samples, recs = load("contest", args.data)
+     recs = recs[recs["dataset"] != "contest_notype"]
