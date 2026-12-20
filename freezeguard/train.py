@@ -107,6 +107,18 @@ def hard_negative_boost(ds: "Windows", factor: float, chunk: int = 20000) -> np.
     return np.where(moving & (fi > np.quantile(fi[moving], 0.75)), factor, 1.0)
 
 
+def dataset_share(base: np.ndarray, y: np.ndarray, extra: np.ndarray, share: float) -> np.ndarray:
+    """Rescale weights so windows from extra datasets are `share` of what the model sees, separately
+    for freezing and non-freezing windows (so freezing itself can't give the dataset away)."""
+    w = np.asarray(base, float).copy()
+    for c in (0, 1):
+        a, b = (y == c) & extra, (y == c) & ~extra
+        if a.any() and b.any():
+            w[a] *= share / w[a].sum()
+            w[b] *= (1 - share) / w[b].sum()
+    return w
+
+
 def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0, base=None):
     """Each epoch: a fresh random subset with about pos_frac positives."""
     base = np.ones(len(y)) if base is None else np.asarray(base, float)
@@ -208,6 +220,9 @@ def main(argv=None):
     ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong", "domain"))
     ap.add_argument("--tail-s", type=float, default=1.0, help="detection: see WindowSpec.tail_s (0.5 = react sooner)")
     ap.add_argument("--hard-negatives", type=float, default=1.0, help="show trembling-like non-freezing this many times more")
+    ap.add_argument("--extra-data", nargs="*", default=[], choices=("fogstar", "daphnet"),
+                    help="also train on ALL people of these datasets; they are then no longer unseen and aren't scored")
+    ap.add_argument("--extra-share", type=float, default=0.25, help="share of training windows from --extra-data")
     ap.add_argument("--sampling", default="window", choices=("window", "episode"),
                     help="episode: long freezes and long recordings get less weight, in training and when "
                          "choosing the best epoch (see episode_weights)")
@@ -245,14 +260,17 @@ def main(argv=None):
         except FileNotFoundError:
             print(f"  ({name} not found in {data}; skipping)")
 
-    train_ds = Windows(by["train"], spec, augment=args.augment, task=args.task)
+    extra = [r for name in args.extra_data for r in external.pop(name)]  # KeyError if missing: never skip silently
+    train_ds = Windows(by["train"] + extra, spec, augment=args.augment, task=args.task)
     print(f"train: {len(train_ds):,} windows, {int(train_ds.y.sum()):,} positive, "
-          f"{len(split['train'])} subjects")
+          f"{len(split['train'])} contest subjects + {len({r.subject_id for r in extra})} extra {args.extra_data}")
     base = episode_weights(train_ds) if args.sampling == "episode" else np.ones(len(train_ds))
     if args.hard_negatives != 1:
         boost = hard_negative_boost(train_ds, args.hard_negatives)
         print(f"hard negatives: {(boost > 1).sum():,} windows shown {args.hard_negatives:g}x as often")
         base = base * boost
+    if extra:
+        base = dataset_share(base, train_ds.y, train_ds.index[:, 0] >= len(by["train"]), args.extra_share)
     loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
                         sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed,
                                                  base=base))
