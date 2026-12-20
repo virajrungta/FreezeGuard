@@ -342,7 +342,7 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=Path("outputs/exp27"))
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dev = torch.device(__import__("os").environ.get("FG_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
 
     samples, recs = load("contest", args.data)
     recs = recs[recs["dataset"] != "contest_notype"]

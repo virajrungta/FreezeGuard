@@ -260,9 +260,9 @@ def main(argv=None):
         sets["all sensors"] = [c for c in sets["all sensors"] if df[c].dtype != bool and c not in ("subject", "rec", "t")]
     # a sensor set is only scored if (nearly) everyone kept has that sensor
     sets = {k: v for k, v in sets.items() if v and df[v[0]].notna().mean() > 0.95}
-    if "back" not in sets:
-        sets["back"] = sets.get("shin", next(iter(sets.values())))  # reference for the paired differences
-        print("no lower-back IMU for everyone: differences are vs the shin instead")
+    ref = "back" if "back" in sets else "shin" if "shin" in sets else next(iter(sets))  # for paired differences
+    if ref != "back":
+        print(f"no lower-back IMU for everyone: *_vs_back columns are differences vs {ref!r} instead")
     print("sensor sets scored:", list(sets))
     rows = []
     for target in ("detect", "predict"):
@@ -278,11 +278,11 @@ def main(argv=None):
             extra = {}
             if walk is not None:
                 w = ok & walk
-                dw = bw[k] - bw["back"]
+                dw = bw[k] - bw[ref]
                 extra = {"auroc_walking": roc_auc_score(y[w], p[w]), "walk_lo95": np.quantile(bw[k], 0.025),
                          "walk_hi95": np.quantile(bw[k], 0.975), "walk_diff_vs_back": dw.mean(),
                          "walk_p_not_better": float((dw <= 0).mean())}
-            d = boots[k] - boots["back"] if "back" in boots else np.full(1, np.nan)
+            d = boots[k] - boots[ref]
             rows.append({"target": target, "sensors": k, "features": len(sets[k]),
                          "auroc": roc_auc_score(y[ok], p[ok]), "lo95": np.quantile(boots[k], 0.025),
                          "hi95": np.quantile(boots[k], 0.975), "diff_vs_back": d.mean(),

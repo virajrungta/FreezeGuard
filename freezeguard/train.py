@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+from sklearn.metrics import average_precision_score
 from torch.utils.data import DataLoader, Dataset
 
 from . import TARGET_HZ
@@ -83,9 +84,22 @@ class Windows(Dataset):
         return torch.from_numpy(x), torch.tensor(float(self.y[k]))
 
 
-def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0):
+def episode_weights(ds: "Windows") -> np.ndarray:
+    """Weight windows by 1/sqrt(group size): positives grouped by freeze, negatives by person. One
+    freeze of many minutes otherwise fills training, though it counts once when scoring."""
+    ons = [fog_onsets(r) for r in ds.recs]
+    subj = {s: k for k, s in enumerate(sorted({r.subject_id for r in ds.recs}))}
+    g = np.array([(1, i, np.searchsorted(ons[i], e)) if y else (0, subj[ds.recs[i].subject_id], 0)
+                  for (i, e), y in zip(ds.index, ds.y)])
+    _, inv, n = np.unique(g, axis=0, return_inverse=True, return_counts=True)
+    return 1 / np.sqrt(n[inv.ravel()])
+
+
+def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0, base=None):
     """Each epoch: a fresh random subset with about pos_frac positives."""
-    w = np.where(y == 1, pos_frac / max(y.sum(), 1), (1 - pos_frac) / max((y == 0).sum(), 1))
+    base = np.ones(len(y)) if base is None else np.asarray(base, float)
+    pos = np.asarray(y) == 1
+    w = np.where(pos, pos_frac * base / max(base[pos].sum(), 1e-12), (1 - pos_frac) * base / max(base[~pos].sum(), 1e-12))
     return torch.utils.data.WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double), n_per_epoch,
                                                   replacement=True, generator=torch.Generator().manual_seed(seed))
 
@@ -122,6 +136,7 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
             "usable": valid & ~in_fog,
             "valid": valid,
             "fog_now": fog_now,
+            "fog_end": np.asarray(r.fog)[ends - 1],  # freezing at the instant the window ends
             "onsets_s": fog_onsets(r, spec.min_gap_s) / TARGET_HZ,  # freezes we try to warn about
             "all_onsets_s": fog_onsets(r) / TARGET_HZ,  # any freeze: an alarm before one isn't false
             "onset_durations_s": _freeze_lengths(r.fog, fog_onsets(r)) / TARGET_HZ,
@@ -144,6 +159,8 @@ def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None,
     res = {"set": name, "subjects": len({r.subject_id for r in recs}), "recordings": len(recs),
            "model_window": window_metrics(ds.y, np.array(p)),
            "freeze_index_window": window_metrics(ds.y, np.array(pfi))}
+    if 0 < ds.y.sum() < len(ds.y):  # every freeze and person counts more equally than in plain AUPRC
+        res["model_window"]["auprc_episode"] = float(average_precision_score(ds.y, p, sample_weight=episode_weights(ds)))
     if threshold is not None:
         fi_streams = [{**s, "scores": s["fi"]} for s in streams]
         if task == "detect":
@@ -177,6 +194,9 @@ def main(argv=None):
     ap.add_argument("--weight-decay", type=float, default=1e-3)
     ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
     ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong", "domain"))
+    ap.add_argument("--sampling", default="window", choices=("window", "episode"),
+                    help="episode: long freezes and long recordings get less weight, in training and when "
+                         "choosing the best epoch (see episode_weights)")
     ap.add_argument("--min-gap-s", type=float, default=0.0,
                     help="only predict freezes after this many freeze-free seconds (0 = all freezes)")
     ap.add_argument("--onset-only-s", type=float, default=0.0,
@@ -187,7 +207,7 @@ def main(argv=None):
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device(__import__("os").environ.get("FG_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
     spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s, min_gap_s=args.min_gap_s,
                        onset_only_s=args.onset_only_s)
     data = args.data or processed_dir()
@@ -215,7 +235,8 @@ def main(argv=None):
     print(f"train: {len(train_ds):,} windows, {int(train_ds.y.sum()):,} positive, "
           f"{len(split['train'])} subjects")
     loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
-                        sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed))
+                        sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed,
+                                                 base=episode_weights(train_ds) if args.sampling == "episode" else None))
 
     model = build_model(args.model, dropout=args.dropout).to(device)
     print(f"model: {args.model}, {n_params(model):,} parameters (~{n_params(model) / 1024:.0f} KB as int8)")
@@ -236,7 +257,7 @@ def main(argv=None):
             sched.step()
             total += loss.item() * len(y)
         val, _ = evaluate("contest_val", model, by["val"], spec, device, task=args.task)
-        auprc = val["model_window"].get("auprc", float("nan"))
+        auprc = val["model_window"].get("auprc_episode" if args.sampling == "episode" else "auprc", float("nan"))
         history.append({"epoch": epoch, "train_loss": total / len(loader.sampler), "val_auprc": auprc})
         print(f"epoch {epoch:2d}  loss {history[-1]['train_loss']:.4f}  val AUPRC {auprc:.3f}  ({time.time() - t0:.0f}s)", flush=True)
         if auprc > best:

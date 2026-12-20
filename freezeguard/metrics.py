@@ -48,7 +48,7 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
         onsets_s  freeze start times (s)
         quiet_h   hours of valid non-freezing time in the recording
     """
-    warned = warned_any = n_onsets = false_alarms = n_alarms = 0
+    warned = warned_any = n_onsets = false_alarms = n_alarms = n_reach = 0
     leads, hours = [], 0.0
     for s in streams:
         alarms = alarms_from_scores(s["times_s"], s["scores"], s["usable"], threshold, refractory_s)
@@ -56,7 +56,11 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
         onsets = np.asarray(s["onsets_s"])
         hours += s["quiet_h"]
         n_onsets += len(onsets)
+        ut = np.asarray(s["times_s"])[np.asarray(s["usable"], bool)]
         for o in onsets:
+            # could ANY allowed alarm have been in time? (no window may contain freezing, so a freeze
+            # soon after another one can never be warned about)
+            n_reach += bool(np.any((ut >= o - lead_max_s) & (ut <= o - lead_min_s)))
             before = alarms[(alarms >= o - lead_max_s) & (alarms < o)]
             if len(before):
                 warned_any += 1
@@ -72,6 +76,8 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
         "freezes": int(n_onsets),
         "sensitivity": warned / n_onsets if n_onsets else float("nan"),
         "any_warning": warned_any / n_onsets if n_onsets else float("nan"),
+        "reachable_freezes": int(n_reach),
+        "sensitivity_reachable": warned / n_reach if n_reach else float("nan"),
         "median_lead_s": float(np.median(leads)) if leads else float("nan"),
         "false_alarms_per_hour": false_alarms / hours if hours else float("nan"),
         "precision": 1 - false_alarms / n_alarms if n_alarms else float("nan"),
@@ -86,14 +92,17 @@ def detection_event_metrics(streams: list[dict], threshold: float, refractory_s:
     mostly freezing) and all_onsets_s. An alarm is correct if the person is freezing when it
     fires; any other alarm is false. For each freeze: how soon after it starts is the first
     alarm (counting only alarms within 5 s of the start)?"""
-    n_onsets = within_1 = within_2 = false_alarms = n_long = long_within_2 = n_alarms = 0
+    n_onsets = within_1 = within_2 = false_alarms = n_long = long_within_2 = n_alarms = during_2 = 0
     delays, hours = [], 0.0
     for s in streams:
         t = np.asarray(s["times_s"])
         alarms = alarms_from_scores(t, s["scores"], s["valid"], threshold, refractory_s)
         idx = np.searchsorted(t, alarms)
         n_alarms += len(alarms)
-        false_alarms += int((~np.asarray(s["fog_now"])[idx]).sum()) if len(idx) else 0
+        # Right if freezing at the moment it fires, or for most of the last second. fog_now alone called a
+        # buzz in the first half second of a freeze false, while also counting that freeze as caught.
+        right = np.asarray(s["fog_now"]) | np.asarray(s.get("fog_end", s["fog_now"]))
+        false_alarms += int((~right[idx]).sum()) if len(idx) else 0
         hours += s["quiet_h"]
         lengths = s.get("onset_durations_s", np.zeros(len(s["all_onsets_s"])))
         for o, length in zip(np.asarray(s["all_onsets_s"]), lengths):
@@ -106,11 +115,13 @@ def detection_event_metrics(streams: list[dict], threshold: float, refractory_s:
                 within_1 += d <= 1.0
                 within_2 += d <= 2.0
                 long_within_2 += (length >= 3.0) and d <= 2.0
+                during_2 += d <= 2.0 and d <= length  # still freezing when it buzzed
     return {
         "threshold": float(threshold),
         "freezes": n_onsets,
         "within_1s": within_1 / n_onsets if n_onsets else float("nan"),
         "within_2s": within_2 / n_onsets if n_onsets else float("nan"),
+        "within_2s_still_freezing": during_2 / n_onsets if n_onsets else float("nan"),
         "median_delay_s": float(np.median(delays)) if delays else float("nan"),
         # freezes of 3 s or more: the ones a cue could still help with
         "precision": 1 - false_alarms / n_alarms if n_alarms else float("nan"),
@@ -148,8 +159,7 @@ def pick_threshold(streams: list[dict], lead_min_s: float, lead_max_s: float,
         if m["false_alarms_per_hour"] <= max_false_alarms_per_hour:
             if best is None or m["sensitivity"] >= best["sensitivity"]:
                 best = m
-        else:
-            break
+        # no early stop: merging alarms (refractory period) means a lower threshold can give FEWER false alarms
     return best or event_metrics(streams, float(candidates[-1]), lead_min_s, lead_max_s, refractory_s)
 
 
