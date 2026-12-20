@@ -1,6 +1,6 @@
 # FreezeGuard data log
 
-Last updated 2026-12-19 22:17. Based on commit 3478e77 of virajrungta/FreezeGuard.
+Last updated 2026-12-19 22:56. Based on commit 3478e77 of virajrungta/FreezeGuard.
 Every number is in `trials.csv`; original output files are in `results/`; my scripts and code edits are in `code/`.
 
 ## Changes
@@ -21,6 +21,8 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | 2026-12-19 | Tried showing trembling-like non-freezing 3x as often in training | Validation, 3 blended models: worse at 80 false alarms/hour (33.8% vs 38.5% caught within 2 s), slightly better at 20 and 40. Not adopted, so not scored on unseen people. |
 | 2026-12-19 | Smoothing scores before buzzing | No gain on validation people. Not adopted. |
 | 2026-12-19 | Per-person tuning (experiment 19) at equal false alarms | Threshold tuning: contest 24.9% -> 28.4%, no gain on Daphnet, worse on FoG-STAR. Retraining: Daphnet 14.2% -> 31.4%, worse on contest and FoG-STAR. |
+| 2026-12-19 | Wrote experiments 29, 30 and 31 | My own designs, since the repo had none with these numbers: 29 gentler per-person retraining, 30 detector plus next-freeze warning, 31 training on a second dataset. Eighteen small tests pass in total. |
+| 2026-12-19 | Experiment 30: detector plus next-freeze warning in one belt | Worse than the detector alone on every dataset at the same false-alarm budget (80/hour: contest 66.9% -> 59.0% helped, FoG-STAR 36.1% -> 27.8%, Daphnet 22.5% -> 14.5% with 25% of the budget for the warning). Not adopted. "Helped" = a buzz from 5 s before to 2 s after the start; in bursts, a buzz during one freeze can also count for the next, so these are not comparable with "caught within 2 s". |
 
 
 ## Trials finished
@@ -53,6 +55,7 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | Smoothing before buzzing | 2026-12-19 21:48 | daphnet | 180 |
 | Hard negatives (validation only) | 2026-12-19 22:16 | contest validation, 19 people | 60 |
 | Final comparison: improved vs original detector | 2026-12-19 21:51 | Contest (unseen people) | 54 |
+| Exp 30 detector + next-freeze warning | 2026-12-19 22:50 | Contest (unseen people) | 200 |
 
 ## Main sensor results (AUROC: 0.5 = chance, 1.0 = perfect)
 

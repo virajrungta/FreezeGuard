@@ -99,7 +99,7 @@ index 4f655eb..1a70728 100644
  
  
 diff --git a/freezeguard/train.py b/freezeguard/train.py
-index 90b51de..7133306 100644
+index 90b51de..08ad3c8 100644
 --- a/freezeguard/train.py
 +++ b/freezeguard/train.py
 @@ -21,6 +21,7 @@ from pathlib import Path
@@ -110,7 +110,7 @@ index 90b51de..7133306 100644
  from torch.utils.data import DataLoader, Dataset
  
  from . import TARGET_HZ
-@@ -83,9 +84,34 @@ class Windows(Dataset):
+@@ -83,9 +84,46 @@ class Windows(Dataset):
          return torch.from_numpy(x), torch.tensor(float(self.y[k]))
  
  
@@ -138,6 +138,18 @@ index 90b51de..7133306 100644
 +    return np.where(moving & (fi > np.quantile(fi[moving], 0.75)), factor, 1.0)
 +
 +
++def dataset_share(base: np.ndarray, y: np.ndarray, extra: np.ndarray, share: float) -> np.ndarray:
++    """Rescale weights so windows from extra datasets are `share` of what the model sees, separately
++    for freezing and non-freezing windows (so freezing itself can't give the dataset away)."""
++    w = np.asarray(base, float).copy()
++    for c in (0, 1):
++        a, b = (y == c) & extra, (y == c) & ~extra
++        if a.any() and b.any():
++            w[a] *= share / w[a].sum()
++            w[b] *= (1 - share) / w[b].sum()
++    return w
++
++
 +def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0, base=None):
      """Each epoch: a fresh random subset with about pos_frac positives."""
 -    w = np.where(y == 1, pos_frac / max(y.sum(), 1), (1 - pos_frac) / max((y == 0).sum(), 1))
@@ -147,7 +159,7 @@ index 90b51de..7133306 100644
      return torch.utils.data.WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double), n_per_epoch,
                                                    replacement=True, generator=torch.Generator().manual_seed(seed))
  
-@@ -122,6 +148,7 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
+@@ -122,6 +160,7 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
              "usable": valid & ~in_fog,
              "valid": valid,
              "fog_now": fog_now,
@@ -155,7 +167,7 @@ index 90b51de..7133306 100644
              "onsets_s": fog_onsets(r, spec.min_gap_s) / TARGET_HZ,  # freezes we try to warn about
              "all_onsets_s": fog_onsets(r) / TARGET_HZ,  # any freeze: an alarm before one isn't false
              "onset_durations_s": _freeze_lengths(r.fog, fog_onsets(r)) / TARGET_HZ,
-@@ -144,6 +171,8 @@ def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None,
+@@ -144,6 +183,8 @@ def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None,
      res = {"set": name, "subjects": len({r.subject_id for r in recs}), "recordings": len(recs),
             "model_window": window_metrics(ds.y, np.array(p)),
             "freeze_index_window": window_metrics(ds.y, np.array(pfi))}
@@ -164,19 +176,22 @@ index 90b51de..7133306 100644
      if threshold is not None:
          fi_streams = [{**s, "scores": s["fi"]} for s in streams]
          if task == "detect":
-@@ -177,6 +206,11 @@ def main(argv=None):
+@@ -177,6 +218,14 @@ def main(argv=None):
      ap.add_argument("--weight-decay", type=float, default=1e-3)
      ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
      ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong", "domain"))
 +    ap.add_argument("--tail-s", type=float, default=1.0, help="detection: see WindowSpec.tail_s (0.5 = react sooner)")
 +    ap.add_argument("--hard-negatives", type=float, default=1.0, help="show trembling-like non-freezing this many times more")
++    ap.add_argument("--extra-data", nargs="*", default=[], choices=("fogstar", "daphnet"),
++                    help="also train on ALL people of these datasets; they are then no longer unseen and aren't scored")
++    ap.add_argument("--extra-share", type=float, default=0.25, help="share of training windows from --extra-data")
 +    ap.add_argument("--sampling", default="window", choices=("window", "episode"),
 +                    help="episode: long freezes and long recordings get less weight, in training and when "
 +                         "choosing the best epoch (see episode_weights)")
      ap.add_argument("--min-gap-s", type=float, default=0.0,
                      help="only predict freezes after this many freeze-free seconds (0 = all freezes)")
      ap.add_argument("--onset-only-s", type=float, default=0.0,
-@@ -187,9 +221,9 @@ def main(argv=None):
+@@ -187,9 +236,9 @@ def main(argv=None):
  
      torch.manual_seed(args.seed)
      np.random.seed(args.seed)
@@ -188,15 +203,23 @@ index 90b51de..7133306 100644
      data = args.data or processed_dir()
      args.out.mkdir(parents=True, exist_ok=True)
      print(f"device={device} data={data} out={args.out} spec={spec}")
-@@ -214,8 +248,14 @@ def main(argv=None):
-     train_ds = Windows(by["train"], spec, augment=args.augment, task=args.task)
+@@ -211,11 +260,20 @@ def main(argv=None):
+         except FileNotFoundError:
+             print(f"  ({name} not found in {data}; skipping)")
+ 
+-    train_ds = Windows(by["train"], spec, augment=args.augment, task=args.task)
++    extra = [r for name in args.extra_data for r in external.pop(name)]  # KeyError if missing: never skip silently
++    train_ds = Windows(by["train"] + extra, spec, augment=args.augment, task=args.task)
      print(f"train: {len(train_ds):,} windows, {int(train_ds.y.sum()):,} positive, "
-           f"{len(split['train'])} subjects")
+-          f"{len(split['train'])} subjects")
++          f"{len(split['train'])} contest subjects + {len({r.subject_id for r in extra})} extra {args.extra_data}")
 +    base = episode_weights(train_ds) if args.sampling == "episode" else np.ones(len(train_ds))
 +    if args.hard_negatives != 1:
 +        boost = hard_negative_boost(train_ds, args.hard_negatives)
 +        print(f"hard negatives: {(boost > 1).sum():,} windows shown {args.hard_negatives:g}x as often")
 +        base = base * boost
++    if extra:
++        base = dataset_share(base, train_ds.y, train_ds.index[:, 0] >= len(by["train"]), args.extra_share)
      loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
 -                        sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed))
 +                        sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed,
@@ -204,7 +227,7 @@ index 90b51de..7133306 100644
  
      model = build_model(args.model, dropout=args.dropout).to(device)
      print(f"model: {args.model}, {n_params(model):,} parameters (~{n_params(model) / 1024:.0f} KB as int8)")
-@@ -236,7 +276,7 @@ def main(argv=None):
+@@ -236,7 +294,7 @@ def main(argv=None):
              sched.step()
              total += loss.item() * len(y)
          val, _ = evaluate("contest_val", model, by["val"], spec, device, task=args.task)
@@ -245,6 +268,197 @@ index 2383e67..2e4c7a9 100644
      cf = np.concatenate([[0], np.cumsum(rec.fog, dtype=np.int64)])
      ci = np.concatenate([[0], np.cumsum(~rec.valid, dtype=np.int64)])
      invalid = _window_sum(ci, ends - spec.win, ends) > 0
+diff --git a/scripts/combined_alarm_exp30.py b/scripts/combined_alarm_exp30.py
+new file mode 100644
+index 0000000..4cd0ed3
+--- /dev/null
++++ b/scripts/combined_alarm_exp30.py
+@@ -0,0 +1,185 @@
++"""Experiment 30: should the belt combine "you are freezing" with "another freeze is coming"?
++
++The detector buzzes once a freeze is under way, often about 2 s late. The re-freeze warning (experiment 17)
++buzzes 2-5 s before some freezes in a burst. One belt would share one quiet period and one false-alarm
++budget between them, so a warning only pays if it's worth the detector alarms it costs.
++
++A freeze is HELPED if there is a buzz from 5 s before it starts to 2 s after. A buzz is FALSE if the person
++isn't freezing and no freeze starts within 5 s. Compared at the same total false-alarm budget:
++  detector only, warning only, and both with 25 / 50 / 75% of the budget reserved for the warning
++plus what random buzzing at the same rate would help. The mix is chosen on contest-validation people.
++
++Two leaks in the earlier set-up are closed: the warning may buzz at any moment (experiment 17 used the
++freeze labels to keep it quiet during freezes), and its alarm level is set on people it wasn't fitted on
++(5 groups of validation people, each scored by a model fitted on the other 4).
++
++    python scripts/combined_alarm_exp30.py --data data/processed --predict-runs outputs/predict_v1_s{0..2} \\
++        --detect-runs outputs/detect_v1_s{0..2} --out outputs/exp30
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import torch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from freezeguard import TARGET_HZ  # noqa: E402
++from freezeguard.datasets import load  # noqa: E402
++from freezeguard.metrics import alarms_from_scores  # noqa: E402
++from freezeguard.models import build_model  # noqa: E402
++from freezeguard.windows import recordings_from  # noqa: E402
++from refreeze_exp17 import FEATS_HISTORY, add_labels, apply, fit, scores_for  # noqa: E402
++
++BUDGETS = (40, 80)
++EARLY, LATE, QUIET = 5.0, 2.0, 5.0
++SHARES = {"detector only": 0.0, "both, 25% warning": 0.25, "both, 50% warning": 0.5, "both, 75% warning": 0.75, "warning only": 1.0}
++QS = 1 - np.logspace(-5, np.log10(0.5), 150)
++
++
++def stream(rec, sc) -> dict:
++    s = add_labels(rec, sc)
++    ends = sc["ends"]
++    cf = np.r_[0, np.cumsum(rec.fog)]
++    s["freezing"] = ((cf[ends] - cf[np.maximum(ends - TARGET_HZ, 0)]) >= TARGET_HZ / 2) | np.asarray(rec.fog)[ends - 1]
++    s["subject"] = rec.subject_id
++    return s
++
++
++def buzzes(s, t_det: float, t_warn: float) -> np.ndarray:
++    on = (s["det_now"] >= t_det) | (s["warn"] >= t_warn)
++    return alarms_from_scores(s["times_s"], on.astype(float), s["valid"], 0.5, QUIET)
++
++
++def count(s, t_det, t_warn) -> np.ndarray:
++    """[freezes, helped, warned before, false alarms, alarms, quiet hours]"""
++    al, on = buzzes(s, t_det, t_warn), np.asarray(s["all_onsets_s"])
++    before = sum(bool(np.any((al >= o - EARLY) & (al < o))) for o in on)
++    helped = sum(bool(np.any((al >= o - EARLY) & (al <= o + LATE))) for o in on)
++    frz = np.asarray(s["freezing"])[np.searchsorted(s["times_s"], al)] if len(al) else np.zeros(0, bool)
++    soon = np.array([bool(np.any((on > a) & (on <= a + EARLY))) for a in al], bool)
++    return np.array([len(on), helped, before, int((~frz & ~soon).sum()), len(al), s["quiet_h"]], float)
++
++
++def total(streams, t_det, t_warn) -> dict:
++    c = np.sum([count(s, t_det, t_warn) for s in streams], 0)
++    fa = c[3] / c[5] if c[5] else float("nan")
++    return {"helped": c[1] / c[0] if c[0] else float("nan"), "warned_before": c[2] / c[0] if c[0] else float("nan"), "fa_per_h": fa,
++            "precision": 1 - c[3] / c[4] if c[4] else float("nan"), "freezes": int(c[0]),
++            "random_helped": 1 - np.exp(-fa * (EARLY + LATE) / 3600)}
++
++
++def levels(streams, key) -> np.ndarray:
++    return np.unique(np.quantile(np.concatenate([s[key][s["valid"]] for s in streams]), QS))[::-1]
++
++
++def pick_levels(streams, share: float, budget: float) -> tuple[float, float]:
++    """Detector level first (most helped within (1-share) of the budget), then the warning level that helps
++    most with both running inside the whole budget."""
++    off = np.inf
++    t_det = off
++    if share < 1:
++        best = -1.0
++        for t in levels(streams, "det_now"):
++            m = total(streams, t, off)
++            if m["fa_per_h"] <= budget * (1 - share) and m["helped"] > best:
++                best, t_det = m["helped"], t
++    t_warn = off
++    if share > 0:
++        best = total(streams, t_det, off)["helped"] if share < 1 else -1.0
++        for t in levels(streams, "warn"):
++            m = total(streams, t_det, t)
++            if m["fa_per_h"] <= budget and m["helped"] > best:
++                best, t_warn = m["helped"], t
++    return t_det, t_warn
++
++
++def crossfit_warning(val: list[dict], folds=5):
++    """Adds s["warn"] to validation streams from models that never saw that person; returns the final model."""
++    people = np.random.default_rng(0).permutation(sorted({s["subject"] for s in val}))
++    folds = min(folds, len(people))
++    for k in range(folds):
++        held = set(people[k::folds])
++        m = fit([s for s in val if s["subject"] not in held], FEATS_HISTORY)
++        group = [s for s in val if s["subject"] in held]
++        for s, p in zip(group, apply(m, group, FEATS_HISTORY)):
++            s["warn"] = p
++    return fit(val, FEATS_HISTORY)
++
++
++def choose(val: pd.DataFrame, tie=0.01) -> str:
++    mean = val.groupby("belt")["helped"].mean()
++    return next(b for b in SHARES if mean[b] >= mean.max() - tie)  # first = simplest
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--data", type=Path, required=True)
++    ap.add_argument("--predict-runs", type=Path, nargs="+", required=True)
++    ap.add_argument("--detect-runs", type=Path, nargs="+", required=True)
++    ap.add_argument("--out", type=Path, default=Path("outputs/exp30"))
++    ap.add_argument("--max-recs", type=int, default=0, help="smoke test: limit recordings per set")
++    args = ap.parse_args(argv)
++    args.out.mkdir(parents=True, exist_ok=True)
++    samples, recs = load("contest", args.data)
++    recs = recs[recs["dataset"] != "contest_notype"]
++    samples = samples[samples["recording_id"].isin(set(recs["recording_id"]))]
++    split = json.loads((args.detect_runs[0] / "results.json").read_text())["split"]
++    contest = recordings_from(samples, recs)
++    del samples
++    sets = {"validation": [r for r in contest if r.subject_id in set(split["val"])],
++            "Contest (unseen people)": [r for r in contest if r.subject_id in set(split["test"])],
++            "FoG-STAR": recordings_from(*load("fogstar", args.data)), "Daphnet": recordings_from(*load("daphnet", args.data))}
++    if args.max_recs:
++        sets = {k: v[:: max(1, len(v) // args.max_recs)] for k, v in sets.items()}
++
++    rows, per = [], {}
++    for prun, drun in zip(args.predict_runs, args.detect_runs):
++        nets = []
++        for run in (prun, drun):
++            assert json.loads((run / "results.json").read_text())["split"] == split, "runs must share the person split"
++            m = build_model("my_cnn")
++            m.load_state_dict(torch.load(run / "model.pt", map_location="cpu"))
++            nets.append(m.eval())
++        st = {k: [stream(r, scores_for(r, *nets)) for r in v if r.x.shape[1] >= 4 * TARGET_HZ] for k, v in sets.items()}
++        final = crossfit_warning(st["validation"])
++        for k, v in st.items():
++            if k != "validation":
++                for s, p in zip(v, apply(final, v, FEATS_HISTORY)):
++                    s["warn"] = p
++        for b in BUDGETS:
++            for belt, share in SHARES.items():
++                td, tw = pick_levels(st["validation"], share, b)
++                for k, v in st.items():
++                    rows.append({"run": drun.name, "budget": b, "belt": belt, "set": k, "t_det": td, "t_warn": tw, **total(v, td, tw)})
++                    by: dict[str, list] = {}
++                    for s in v:
++                        by.setdefault(s["subject"], []).append(count(s, td, tw))
++                    per.setdefault((b, belt, k), []).append(np.array([np.sum(c, 0) for c in by.values()]))
++        print("done", drun.name, flush=True)
++        pd.DataFrame(rows).to_csv(args.out / "exp30.csv", index=False)
++
++    df = pd.DataFrame(rows)
++    cols = ["helped", "random_helped", "warned_before", "fa_per_h", "precision"]
++    print(df.groupby(["budget", "set", "belt"], sort=False)[cols].mean().round(3).to_string())
++    out = []
++    for b in BUDGETS:
++        win = choose(df[(df.budget == b) & (df.set == "validation")])
++        for k in list(sets)[1:]:
++            a, w = np.mean(per[b, "detector only", k], 0), np.mean(per[b, win, k], 0)
++            i = np.random.default_rng(0).integers(0, len(a), (5000, len(a)))
++            d = w[i][:, :, 1].sum(1) / w[i][:, :, 0].sum(1) - a[i][:, :, 1].sum(1) / a[i][:, :, 0].sum(1)
++            out.append({"budget": b, "chosen_on_validation": win, "set": k, "gain_over_detector_only": w[:, 1].sum() / w[:, 0].sum() - a[:, 1].sum() / a[:, 0].sum(),
++                        "lo95": np.nanquantile(d, 0.025), "hi95": np.nanquantile(d, 0.975)})
++    out = pd.DataFrame(out)
++    out.to_csv(args.out / "gain.csv", index=False)
++    print("\nChosen belt vs detector only\n" + out.round(3).to_string(index=False))
++
++
++if __name__ == "__main__":
++    main()
 diff --git a/scripts/models_exp27.py b/scripts/models_exp27.py
 index 0ed7614..29de531 100644
 --- a/scripts/models_exp27.py
@@ -258,6 +472,381 @@ index 0ed7614..29de531 100644
  
      samples, recs = load("contest", args.data)
      recs = recs[recs["dataset"] != "contest_notype"]
+diff --git a/scripts/more_datasets_exp31.py b/scripts/more_datasets_exp31.py
+new file mode 100644
+index 0000000..548ba7b
+--- /dev/null
++++ b/scripts/more_datasets_exp31.py
+@@ -0,0 +1,127 @@
++"""Experiment 31: does training on a second dataset help on a third one?
++
++Changes to the training recipe kept helping on one dataset and not the others, which suggests the model
++has seen too few kinds of belts, labs and people. So: add one outside dataset to training and test on the
++other, which stays completely unseen.
++
++  contest only       the fair-sampling detector (already trained), the baseline
++  contest + Daphnet  tested on FoG-STAR
++  contest + FoG-STAR tested on Daphnet
++Both are also tested on unseen contest people, to see whether the extra data costs anything there.
++Everything else is identical: same network, settings, seeds, person split, number of windows per epoch, and
++best epoch and alarm level chosen on contest-validation people. Extra data is 25% of what the model sees.
++
++Two scores per test: as a real belt would run (alarm level from validation people), and at the same false-alarm
++rate for both models (about 80 an hour), which compares the models without their alarm levels.
++
++    python scripts/more_datasets_exp31.py --data data/processed --baseline outputs/detect_ep_s{0..2} --out outputs/exp31
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import torch
++from sklearn.metrics import roc_auc_score
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from freezeguard import train  # noqa: E402
++from freezeguard.datasets import load  # noqa: E402
++from freezeguard.metrics import pick_detection_threshold  # noqa: E402
++from freezeguard.models import build_model  # noqa: E402
++from freezeguard.windows import WindowSpec, recordings_from  # noqa: E402
++from personal_gentle_exp29 import BUDGET, boot_diff, counts  # noqa: E402
++
++SPEC = WindowSpec(win_s=2.0)
++ARMS = {"contest + Daphnet": ("daphnet", "FoG-STAR"), "contest + FoG-STAR": ("fogstar", "Daphnet")}
++KEEP = ("sampling", "win_s", "epochs", "patience", "weight_decay", "augment", "lr", "batch", "windows_per_epoch", "tail_s",
++        "hard_negatives", "onset_only_s", "max_fa_per_hour", "model", "task")  # copied from the baseline run
++
++
++def train_args(cfg: dict, extra: str, out: Path, data: Path) -> list[str]:
++    a = ["--data", str(data), "--out", str(out), "--seed", str(cfg["seed"]), "--split-seed",
++         str(cfg["seed"] if cfg["split_seed"] is None else cfg["split_seed"]), "--workers", "0", "--extra-data", extra]
++    for k in KEEP:
++        if k in cfg:
++            a += ["--" + k.replace("_", "-"), str(cfg[k])]
++    return a
++
++
++def per_person(streams, subject_of, thr) -> np.ndarray:
++    by: dict[str, list] = {}
++    for s in streams:
++        by.setdefault(subject_of[s["recording_id"]], []).append(s)
++    return np.array([counts(v, thr) for v in by.values()])
++
++
++def auroc(streams) -> float:
++    y, p = (np.concatenate([s[k][s["valid"]] for s in streams]) for k in ("fog_now", "scores"))
++    return float(roc_auc_score(y, p))
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--data", type=Path, required=True)
++    ap.add_argument("--baseline", type=Path, nargs="+", required=True)
++    ap.add_argument("--out", type=Path, default=Path("outputs/exp31"))
++    args = ap.parse_args(argv)
++    args.out.mkdir(parents=True, exist_ok=True)
++
++    runs: dict[str, list[Path]] = {"contest only": args.baseline}
++    for arm, (extra, _) in ARMS.items():
++        for b in args.baseline:
++            cfg = json.loads((b / "results.json").read_text())["config"]
++            out = args.out / f"plus_{extra}_s{cfg['seed']}"
++            if not (out / "results.json").exists():
++                train.main(train_args(cfg, extra, out, args.data))
++            runs.setdefault(arm, []).append(out)
++
++    samples, recs = load("contest", args.data)
++    recs = recs[recs["dataset"] != "contest_notype"]
++    samples = samples[samples["recording_id"].isin(set(recs["recording_id"]))]
++    split = json.loads((args.baseline[0] / "results.json").read_text())["split"]
++    contest = [r for r in recordings_from(samples, recs) if r.subject_id not in set(split["train"])]
++    del samples
++    sets = {"validation": [r for r in contest if r.subject_id in set(split["val"])],
++            "Contest (unseen people)": [r for r in contest if r.subject_id in set(split["test"])],
++            "FoG-STAR": recordings_from(*load("fogstar", args.data)), "Daphnet": recordings_from(*load("daphnet", args.data))}
++    subject_of = {r.recording_id: r.subject_id for v in sets.values() for r in v}
++
++    rows, per = [], {}
++    for arm, paths in runs.items():
++        tests = list(sets)[1:] if arm == "contest only" else ["Contest (unseen people)", ARMS[arm][1]]
++        for run in paths:
++            assert json.loads((run / "results.json").read_text())["split"] == split, f"{run}: different person split"
++            m = build_model("my_cnn")
++            m.load_state_dict(torch.load(run / "model.pt", map_location="cpu"))
++            level = pick_detection_threshold(train.score_windows(m, sets["validation"], SPEC, "cpu"), BUDGET)["threshold"]
++            for name in tests:
++                st = train.score_windows(m, sets[name], SPEC, "cpu")
++                for how, thr in (("as worn", level), ("same false alarms", pick_detection_threshold(st, BUDGET)["threshold"])):
++                    c = per_person(st, subject_of, thr)
++                    t = c.sum(0)
++                    per.setdefault((arm, name, how), []).append(c)
++                    rows.append({"training": arm, "set": name, "scoring": how, "run": run.name, "auroc": auroc(st), "caught_2s": t[1] / t[0],
++                                 "long_caught_2s": t[3] / t[2], "fa_per_h": t[4] / t[5], "freezes": int(t[0])})
++    df = pd.DataFrame(rows)
++    df.to_csv(args.out / "exp31.csv", index=False)
++    print("\n" + df.groupby(["set", "scoring", "training"]).mean(numeric_only=True).round(3).to_string())
++    out = []
++    for (arm, name, how), v in per.items():
++        if arm != "contest only":
++            a, b = np.mean(per["contest only", name, how], 0), np.mean(v, 0)
++            lo, hi = boot_diff(a, b)
++            out.append({"training": arm, "tested_on": name, "scoring": how, "gain_caught_2s": b[:, 1].sum() / b[:, 0].sum() - a[:, 1].sum() / a[:, 0].sum(),
++                        "lo95": lo, "hi95": hi})
++    out = pd.DataFrame(out)
++    out.to_csv(args.out / "gain.csv", index=False)
++    print("\nGain over contest only (95% range over people)\n" + out.round(3).to_string(index=False))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/personal_gentle_exp29.py b/scripts/personal_gentle_exp29.py
+new file mode 100644
+index 0000000..29655f8
+--- /dev/null
++++ b/scripts/personal_gentle_exp29.py
+@@ -0,0 +1,236 @@
++"""Experiment 29: can a belt learn one person without getting worse for others?
++
++Experiment 19 retrained the whole detector on a person's set-up data: much better on Daphnet, worse on
++contest people and FoG-STAR. Too little data for that much freedom is one explanation, so here are
++gentler versions. Each held-out person's first half of recorded time is SET-UP, the second half TEST.
++
++How the model is changed:
++  general   not at all
++  full      experiment 19: every weight may move (300 steps)
++  head      only the last layer may move
++  anchored  every weight may move, but is pulled back towards the general model
++  mix       average of the general and the fully retrained model's scores
++  gated     the fully retrained model only if it catches more freezes than the general one on set-up
++            data it wasn't trained on, otherwise the general model
++How the alarm level is set:
++  general   the level chosen on contest-validation people
++  half      half way (in log-odds) between that and the level that suits this person's set-up data
++
++Choosing between these looks ONLY at contest-validation people, each treated as a new person. The choice
++and experiment 19's version are then scored on unseen people. All comparisons are at the same false-alarm
++rate (about 80 an hour), so no version can look better just by buzzing more.
++
++    python scripts/personal_gentle_exp29.py --data data/processed --runs outputs/detect_v1_s{0..2} --out outputs/exp29
++"""
++from __future__ import annotations
++
++import argparse
++import copy
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import torch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from freezeguard.datasets import load  # noqa: E402
++from freezeguard.metrics import detection_event_metrics, pick_detection_threshold  # noqa: E402
++from freezeguard.models import build_model  # noqa: E402
++from freezeguard.train import Windows, balanced_sampler, score_windows  # noqa: E402
++from freezeguard.windows import WindowSpec, fog_onsets, recordings_from  # noqa: E402
++from personal_exp19 import split_person  # noqa: E402
++
++BUDGET = 80
++SPEC = WindowSpec(win_s=2.0)
++CHANGES = ("general", "head", "anchored", "mix", "gated", "full")  # simplest / safest first
++LEVELS = ("general", "half")
++
++
++def logit(p):
++    p = np.clip(np.asarray(p, float), 1e-6, 1 - 1e-6)
++    return np.log(p / (1 - p))
++
++
++def n_freezes(recs) -> int:
++    return sum(len(fog_onsets(r)) for r in recs)
++
++
++def tune(model, recs, how: str, steps=300, batch=128, lr=3e-4, anchor=1.0, seed=0, device="cpu"):
++    """Retrain on one person. BatchNorm statistics stay fixed. Returns None without any freezing."""
++    torch.manual_seed(seed)
++    np.random.seed(seed)
++    ds = Windows(recs, SPEC, augment="domain", task="detect")
++    if not 0 < ds.y.sum() < len(ds.y):
++        return None
++    m = copy.deepcopy(model).to(device).train()
++    for mod in m.modules():
++        if isinstance(mod, torch.nn.BatchNorm1d):
++            mod.eval()
++    if how == "head":
++        for name, p in m.named_parameters():
++            p.requires_grad = name.startswith("head")
++    free = [p for p in m.parameters() if p.requires_grad]
++    start = [p.detach().clone() for p in free]
++    # plain Adam for "anchored": weight decay would pull towards zero instead of the general model
++    opt = torch.optim.AdamW(free, lr=lr, weight_decay=0.0 if how == "anchored" else 0.01)
++    lossf = torch.nn.BCEWithLogitsLoss()
++    for x, y in torch.utils.data.DataLoader(ds, batch_size=batch, sampler=balanced_sampler(ds.y, steps * batch, seed=seed)):
++        loss = lossf(m(x.to(device)), y.to(device))
++        if how == "anchored":
++            loss = loss + anchor * sum(((p - q) ** 2).sum() for p, q in zip(free, start))
++        opt.zero_grad()
++        loss.backward()
++        opt.step()
++    for p in m.parameters():
++        p.requires_grad = True
++    return m.cpu().eval()
++
++
++def own_level(streams, general: float) -> float:
++    """Alarm level (log-odds) that suits these streams; the general one if they hold no freezes."""
++    if sum(len(s["all_onsets_s"]) for s in streams) == 0:
++        return general
++    return float(logit(pick_detection_threshold(streams, BUDGET)["threshold"]))
++
++
++def with_scores(streams, scores):
++    return [{**s, "scores": p} for s, p in zip(streams, scores)]
++
++
++def person_versions(model, recs, general: float, steps: int, device: str) -> dict | None:
++    """{(change, level): test streams, scores = log-odds above the alarm level}, or None if unusable."""
++    setup, test = split_person(recs)
++    if not setup or not test or n_freezes(setup) == 0 or n_freezes(test) == 0:
++        return None
++    fit_part, check = split_person(setup)
++    if not fit_part or not check:
++        fit_part, check = setup, []
++    nets = {"general": model}
++    for how in ("full", "head", "anchored"):
++        nets[how] = tune(model, fit_part, how, steps, device=device) or model
++    sc = {part: {k: score_windows(n, rs, SPEC, "cpu") for k, n in nets.items()} for part, rs in (("test", test), ("check", check))}
++    for part in sc.values():
++        part["mix"] = with_scores(part["general"], [(a["scores"] + b["scores"]) / 2 for a, b in zip(part["general"], part["full"])])
++    use_full = False
++    if check and n_freezes(check):
++        caught = {k: pick_detection_threshold(sc["check"][k], BUDGET)["within_2s"] for k in ("general", "full")}
++        use_full = caught["full"] > caught["general"]
++    for part in sc.values():
++        part["gated"] = part["full" if use_full else "general"]
++    out = {}
++    for how in CHANGES:
++        own = own_level(sc["check"][how], general) if check else general
++        for level in LEVELS:
++            cut = general if level == "general" else (general + own) / 2
++            out[how, level] = with_scores(sc["test"][how], [logit(s["scores"]) - cut for s in sc["test"][how]])
++    return out
++
++
++def counts(streams, thr) -> list[float]:
++    m, h = detection_event_metrics(streams, thr), sum(s["quiet_h"] for s in streams)
++    n, long = m["freezes"], m["long_freezes"]
++    return [n, m["within_2s"] * n if n else 0.0, long, m["long_within_2s"] * long if long else 0.0, m["false_alarms_per_hour"] * h if h else 0.0, h]
++
++
++def score_version(people: dict, version) -> dict:
++    """Pool everyone, pick the one shift that gives about BUDGET false alarms an hour, count per person."""
++    streams = {p: v[version] for p, v in people.items()}
++    m = pick_detection_threshold([s for v in streams.values() for s in v], BUDGET)
++    per = np.array([counts(v, m["threshold"]) for v in streams.values()])
++    t = per.sum(0)
++    return {"caught_2s": t[1] / t[0], "long_caught_2s": t[3] / max(t[2], 1), "fa_per_h": t[4] / t[5], "freezes": int(t[0]),
++            "people": len(per), "per_person": per}
++
++
++def boot_diff(a, b, n=5000):
++    """95% range of caught_2s(b) - caught_2s(a), resampling people; a, b: per-person tables averaged over runs."""
++    i = np.random.default_rng(0).integers(0, len(a), (n, len(a)))
++    d = b[i][:, :, 1].sum(1) / b[i][:, :, 0].sum(1) - a[i][:, :, 1].sum(1) / a[i][:, :, 0].sum(1)
++    return np.quantile(d, [0.025, 0.975])
++
++
++def choose(table: pd.DataFrame, tie=0.01) -> tuple[str, str]:
++    """Best mean caught_2s on validation people; anything within `tie` counts as equal, and the first
++    (simplest) in CHANGES x LEVELS order wins."""
++    mean = table.groupby(["change", "level"])["caught_2s"].mean()
++    ok = [v for v in ((c, l) for c in CHANGES for l in LEVELS) if mean[v] >= mean.max() - tie]
++    return ok[0]
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--data", type=Path, required=True)
++    ap.add_argument("--runs", type=Path, nargs="+", required=True, help="detector training runs (same person split)")
++    ap.add_argument("--out", type=Path, default=Path("outputs/exp29"))
++    ap.add_argument("--steps", type=int, default=300)
++    ap.add_argument("--device", default="cpu")
++    ap.add_argument("--max-people", type=int, default=0, help="smoke test: limit people per set")
++    args = ap.parse_args(argv)
++    args.out.mkdir(parents=True, exist_ok=True)
++
++    samples, recs = load("contest", args.data)
++    recs = recs[recs["dataset"] != "contest_notype"]
++    samples = samples[samples["recording_id"].isin(set(recs["recording_id"]))]
++    split = json.loads((args.runs[0] / "results.json").read_text())["split"]
++    contest = [r for r in recordings_from(samples, recs) if r.subject_id not in set(split["train"])]
++    del samples
++    sets = {"validation": [r for r in contest if r.subject_id in set(split["val"])],
++            "Contest (unseen people)": [r for r in contest if r.subject_id in set(split["test"])],
++            "FoG-STAR": recordings_from(*load("fogstar", args.data)), "Daphnet": recordings_from(*load("daphnet", args.data))}
++    models = []
++    for run in args.runs:
++        res = json.loads((run / "results.json").read_text())
++        assert res["split"] == split, "runs must share the person split"
++        m = build_model("my_cnn")
++        m.load_state_dict(torch.load(run / "model.pt", map_location="cpu"))
++        m.eval()
++        level = float(logit(pick_detection_threshold(score_windows(m, sets["validation"], SPEC, "cpu"), BUDGET)["threshold"]))
++        models.append((run.name, m, level))
++
++    def versions_for(name):
++        by: dict[str, list] = {}
++        for r in sets[name]:
++            by.setdefault(r.subject_id, []).append(r)
++        ids = [p for p, rs in by.items() if n_freezes(rs)][: args.max_people or None]
++        out = []
++        for run, m, level in models:
++            got = {p: person_versions(m, by[p], level, args.steps, args.device) for p in ids}
++            out.append((run, {p: v for p, v in got.items() if v}))
++            print(f"{run} {name}: {len(out[-1][1])} people", flush=True)
++        return out
++
++    rows = []
++    for run, people in versions_for("validation"):
++        for c in CHANGES:
++            for lv in LEVELS:
++                rows.append({"run": run, "change": c, "level": lv, **{k: v for k, v in score_version(people, (c, lv)).items() if k != "per_person"}})
++    val = pd.DataFrame(rows)
++    val.to_csv(args.out / "validation.csv", index=False)
++    win = choose(val)
++    print("\nVALIDATION PEOPLE (used to choose)\n" + val.groupby(["change", "level"])[["caught_2s", "long_caught_2s", "fa_per_h"]].mean().round(3).to_string())
++    print("\nchosen on validation only:", win)
++
++    rows = []
++    report = list(dict.fromkeys([("general", "general"), win, ("full", "general")]))
++    for name in list(sets)[1:]:
++        per = {v: [] for v in report}
++        for run, people in versions_for(name):
++            for v in report:
++                s = score_version(people, v)
++                per[v].append(s.pop("per_person"))
++                rows.append({"set": name, "run": run, "change": v[0], "level": v[1], "chosen": v == win, **s})
++        for v in report[1:]:
++            lo, hi = boot_diff(np.mean(per[report[0]], 0), np.mean(per[v], 0))
++            for r in rows:
++                if r["set"] == name and (r["change"], r["level"]) == v:
++                    r["gain_lo95"], r["gain_hi95"] = lo, hi
++    df = pd.DataFrame(rows)
++    df.to_csv(args.out / "exp29.csv", index=False)
++    print("\nUNSEEN PEOPLE\n" + df.groupby(["set", "change", "level"]).mean(numeric_only=True).round(3).to_string())
++
++
++if __name__ == "__main__":
++    main()
 diff --git a/scripts/sensors_exp24.py b/scripts/sensors_exp24.py
 index 7d75e8a..938c730 100644
 --- a/scripts/sensors_exp24.py
@@ -289,6 +878,91 @@ index 7d75e8a..938c730 100644
              rows.append({"target": target, "sensors": k, "features": len(sets[k]),
                           "auroc": roc_auc_score(y[ok], p[ok]), "lo95": np.quantile(boots[k], 0.025),
                           "hi95": np.quantile(boots[k], 0.975), "diff_vs_back": d.mean(),
+diff --git a/tests/test_exp29_31.py b/tests/test_exp29_31.py
+new file mode 100644
+index 0000000..cbdbf1b
+--- /dev/null
++++ b/tests/test_exp29_31.py
+@@ -0,0 +1,79 @@
++"""Made-up cases for experiments 29-31.  python tests/test_exp29_31.py"""
++import sys
++from pathlib import Path
++import numpy as np
++import pandas as pd
++import torch
++ROOT = Path(__file__).resolve().parents[1]
++sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
++import combined_alarm_exp30 as C
++import more_datasets_exp31 as D
++import personal_gentle_exp29 as P
++from freezeguard.models import build_model
++from freezeguard.train import dataset_share
++from freezeguard.windows import Recording
++
++def person(seed=0, minutes=6):
++    g = np.random.default_rng(seed); n = minutes * 60 * 64; f = np.zeros(n, bool)
++    for a in range(20, minutes * 60 - 10, 30): f[a * 64:(a + 5) * 64] = True
++    x = g.normal(0, .1, (3, n)).astype(np.float32); x[0, f] += np.sin(2 * np.pi * 5 * np.arange(n) / 64)[f]
++    return Recording("r", "p", "d", x, f, np.ones(n, bool))
++
++def head_only_moves_head():
++    torch.manual_seed(0); m = build_model("my_cnn").eval(); before = {k: v.clone() for k, v in m.state_dict().items()}
++    t = P.tune(m, [person()], "head", steps=5).state_dict()
++    assert all(torch.equal(before[k], t[k]) for k in before if not k.startswith("head")) and not torch.equal(before["head.1.weight"], t["head.1.weight"])
++    assert all(torch.equal(before[k], v) for k, v in m.state_dict().items()), "general model was changed"
++
++def anchor_stays_closer():
++    torch.manual_seed(0); m = build_model("my_cnn").eval(); r = [person()]
++    far = lambda q: sum(((a - b) ** 2).sum().item() for a, b in zip(m.parameters(), q.parameters()))
++    assert far(P.tune(m, r, "anchored", steps=30)) < far(P.tune(m, r, "full", steps=30))
++
++def tuning_never_sees_test_half():
++    torch.manual_seed(0); m = build_model("my_cnn").eval(); a, b = person(), person()
++    half = a.x.shape[1] // 2; b.x[:, half + 64:] = 0  # change only the test half
++    s = P.split_person([a])[0], P.split_person([b])[0]
++    assert all(np.array_equal(p.x, q.x) for p, q in zip(*s))
++
++def simplest_tie_wins():
++    d = pd.DataFrame([dict(change=c, level=l, caught_2s=.305 if (c, l) == ("full", "half") else .30) for c in P.CHANGES for l in P.LEVELS])
++    assert P.choose(d) == ("general", "general")
++    d.loc[(d.change == "mix") & (d.level == "general"), "caught_2s"] = .4; assert P.choose(d) == ("mix", "general")
++
++def s(t, det, warn, freezing, on, h=1.): return dict(times_s=np.array(t, float), det_now=np.array(det, float), warn=np.array(warn, float), valid=np.ones(len(t), bool),
++                                                     freezing=np.array(freezing), all_onsets_s=np.array(on, float), quiet_h=h, subject="p")
++
++def combined_counts():  # 10 s: false; 47 s: 3 s before the freeze, right; 52.5 s silenced; 80 s false
++    x = s([10, 47, 51.5, 80], [0, 0, 1, 1], [1, 1, 0, 0], [False, False, True, False], [50])
++    c = C.count(x, .5, .5); assert list(c[:5]) == [1, 1, 1, 2, 3], c
++    c = C.count(x, .5, np.inf); assert list(c[:5]) == [1, 1, 0, 1, 2], c  # detector only: helped, not warned
++
++def budget_respected():
++    g = np.random.default_rng(0); t = np.arange(4, 3600, .5); on = np.arange(60, 3500, 60.); f = ((t[:, None] >= on) & (t[:, None] < on + 4)).any(1)
++    x = [s(t, g.random(len(t)) + .5 * f, g.random(len(t)), f, on)]
++    for share in C.SHARES.values():
++        td, tw = C.pick_levels(x, share, 40); assert C.total(x, td, tw)["fa_per_h"] <= 40, (share, C.total(x, td, tw))
++    assert C.pick_levels(x, 0, 40)[1] == np.inf and C.pick_levels(x, 1, 40)[0] == np.inf
++
++def shares():
++    y = np.array([0] * 90 + [1] * 10); e = np.zeros(100, bool); e[80:92] = True
++    w = dataset_share(np.random.default_rng(0).random(100), y, e, .25)
++    for c in (0, 1): assert np.isclose(w[(y == c) & e].sum() / w[y == c].sum(), .25)
++
++def no_freeze_person_counts_zero():  # a person without freezes must not turn the pooled total into NaN
++    n = 200; x = dict(recording_id="r", times_s=np.arange(n) / 2, scores=np.linspace(0, 1, n), valid=np.ones(n, bool), fog_now=np.zeros(n, bool), fog_end=np.zeros(n, bool),
++                      all_onsets_s=np.zeros(0), onsets_s=np.zeros(0), durations_s=np.zeros(0), quiet_h=.03)
++    c = P.counts([x], .9); assert np.isfinite(c).all() and c[0] == c[1] == 0 and c[4] > 0, c
++
++def same_recipe():
++    cfg = dict(seed=2, split_seed=0, sampling="episode", win_s=2.0, epochs=15); a = D.train_args(cfg, "daphnet", Path("o"), Path("d"))
++    get = lambda k: a[a.index(k) + 1]; assert (get("--seed"), get("--split-seed"), get("--sampling"), get("--extra-data")) == ("2", "0", "episode", "daphnet")
++    assert all(x[0] != y for x, y in ((D.ARMS["contest + Daphnet"], "fogstar"), (D.ARMS["contest + FoG-STAR"], "daphnet")))
++
++if __name__ == "__main__":
++    bad = 0
++    for f in (head_only_moves_head, anchor_stays_closer, tuning_never_sees_test_half, simplest_tie_wins, combined_counts, budget_respected, shares, no_freeze_person_counts_zero, same_recipe):
++        try: f(); print("ok    ", f.__name__)
++        except Exception as x: bad += 1; print("FAILED", f.__name__, type(x).__name__, str(x)[:250])
++    sys.exit(bad > 0)
 diff --git a/tests/test_scoring.py b/tests/test_scoring.py
 new file mode 100644
 index 0000000..07ca05e

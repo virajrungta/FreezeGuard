@@ -61,6 +61,23 @@ if (C/'unseen.csv').exists():
     for p in (B/'fix/outputs').glob('detect_*/results.*'):
         z=L/'results/improved'/p.parent.name/p.name; z.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(p,z)
     (L/'code/accuracy_fixes.patch').write_text(subprocess.run(['git','-C',str(B/'fix'),'diff','3478e77'],capture_output=True,text=True).stdout)
+X=B/'fix/outputs'   # experiments 27, 29, 30, 31 (corrected scoring)
+UN='corrected scoring, mean of runs'
+for name,trial,st,keys,vals in (
+    ('exp27/exp27.csv','Exp 27 model comparison (prediction)','predict a freeze 2-5 s ahead, 16 s context, mean of runs',['model'],['auroc','auroc_moving','auroc_calm','sensitivity','random_sensitivity','precision','fa_per_h']),
+    ('exp29/exp29.csv','Exp 29 gentler per-person retraining','first half of each person to tune, second half to test; equal false alarms',['change','level'],['caught_2s','long_caught_2s','fa_per_h','gain_lo95','gain_hi95']),
+    ('exp30/exp30.csv','Exp 30 detector + next-freeze warning',UN,['belt','budget'],['helped','random_helped','warned_before','fa_per_h','precision']),
+    ('exp31/exp31.csv','Exp 31 training on a second dataset',UN,['training','scoring'],['auroc','caught_2s','long_caught_2s','fa_per_h'])):
+    f=X/name
+    if not f.exists() or not (f.parent/'DONE').exists(): continue   # only finished experiments
+    for k,g in pd.read_csv(f).groupby(['set']+keys):
+        for m in vals: add(f,trial,k[0],st,', '.join(f'{a}={b}' for a,b in zip(keys,k[1:])),m,g[m].mean())
+    if trial.startswith('Exp 29'):
+        v=f.parent/'validation.csv'
+        for k,g in pd.read_csv(v).groupby(keys):
+            for m in ('caught_2s','long_caught_2s','fa_per_h'): add(v,trial,'contest validation (used to choose)',st,', '.join(f'{a}={b}' for a,b in zip(keys,k)),m,g[m].mean())
+    for q in list(f.parent.glob('*.csv'))+list(f.parent.glob('*/results.json')):
+        z=L/'results'/q.relative_to(X); z.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(q,z)
 d=pd.DataFrame(rows).round(4); d.to_csv(L/'trials.csv',index=False)
 t=d.groupby('trial',sort=False).agg(finished=('finished','max'),data=('data','first'),rows=('value','size'))
 main=d[d.metric.eq('AUROC')&d.trial.str.contains('Exp 2[48]')&~d.item.str.startswith('walking')]

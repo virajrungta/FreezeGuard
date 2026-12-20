@@ -1,0 +1,7 @@
+budget,chosen_on_validation,set,gain_over_detector_only,lo95,hi95
+40,detector only,Contest (unseen people),0.0,0.0,0.0
+40,detector only,FoG-STAR,0.0,0.0,0.0
+40,detector only,Daphnet,0.0,0.0,0.0
+80,detector only,Contest (unseen people),0.0,0.0,0.0
+80,detector only,FoG-STAR,0.0,0.0,0.0
+80,detector only,Daphnet,0.0,0.0,0.0
