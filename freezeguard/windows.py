@@ -34,6 +34,9 @@ class WindowSpec:
     # within this many seconds; windows deeper into a freeze are left out. Teaches the model
     # to recognise the START of a freeze rather than the middle of a long one.
     onset_only_s: float = 0.0
+    # detection only: positive if at least half of the last tail_s seconds is freezing. Shorter = the
+    # model is taught to react sooner after a freeze starts.
+    tail_s: float = 1.0
 
     @property
     def win(self) -> int:
@@ -117,7 +120,7 @@ def label_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.ndar
     return ends[keep], fog_ahead[keep].astype(np.int8)
 
 
-def label_detect_windows(rec: Recording, spec: WindowSpec, tail_s: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+def label_detect_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.ndarray]:
     """DETECTION sanity check (not the project's task): is the person freezing right now?
 
     For a window ending at time e:
@@ -129,7 +132,7 @@ def label_detect_windows(rec: Recording, spec: WindowSpec, tail_s: float = 1.0) 
     ends = np.arange(spec.win, n + 1, spec.hop)
     if len(ends) == 0:
         return ends, ends.astype(np.int8)
-    tail = int(round(tail_s * TARGET_HZ))
+    tail = int(round(spec.tail_s * TARGET_HZ))
     cf = np.concatenate([[0], np.cumsum(rec.fog, dtype=np.int64)])
     ci = np.concatenate([[0], np.cumsum(~rec.valid, dtype=np.int64)])
     invalid = _window_sum(ci, ends - spec.win, ends) > 0

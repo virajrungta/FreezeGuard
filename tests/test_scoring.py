@@ -41,6 +41,16 @@ def threshold_search():
     m = M.pick_threshold(s, 2, 5, .5)
     assert m["sensitivity"] == .5 and m["false_alarms_per_hour"] == 0, m
 
+def faster_label():  # freeze starts at 20 s; a window ending 0.3 s in counts only with the shorter tail
+    r = rec(60, [(20, 30)]); r.fog[:] = False; r.fog[int(20.2 * 64):30 * 64] = True
+    from freezeguard.windows import label_detect_windows as lab
+    get = lambda tail: dict(zip(*lab(r, WindowSpec(win_s=2., tail_s=tail)))).get(int(20.5 * 64))
+    assert get(.5) == 1 and get(1.) is None, (get(.5), get(1.))
+
+def quiet_period():  # buzz at 8 s hides a freeze at 10 s for 5 s, but not for 2 s
+    s = [det([8., 10.5], [1, 1], [False, False], [False, True], [10.2], [3.8])]
+    assert M.detection_event_metrics(s, .5, 5.)["within_2s"] == 0 and M.detection_event_metrics(s, .5, 2.)["within_2s"] == 1
+
 def sampling():  # a 100 s freeze must not outweigh a 2 s one by its full length
     ds = Windows([rec(200, [(20, 22), (60, 160)])], WindowSpec(win_s=2.), task="detect"); w = episode_weights(ds); e = ds.index[:, 1] / 64
     short, long_ = w[(ds.y == 1) & (e < 40)], w[(ds.y == 1) & (e > 40)]
@@ -48,7 +58,7 @@ def sampling():  # a 100 s freeze must not outweigh a 2 s one by its full length
 
 if __name__ == "__main__":
     bad = 0
-    for f in (early_buzz, true_false_alarm, after_short_freeze, unreachable, threshold_search, sampling):
+    for f in (early_buzz, true_false_alarm, after_short_freeze, unreachable, threshold_search, faster_label, quiet_period, sampling):
         try: f(); print("ok    ", f.__name__)
         except Exception as x: bad += 1; print("FAILED", f.__name__, type(x).__name__, str(x)[:200])
     sys.exit(bad > 0)

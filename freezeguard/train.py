@@ -194,6 +194,7 @@ def main(argv=None):
     ap.add_argument("--weight-decay", type=float, default=1e-3)
     ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
     ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong", "domain"))
+    ap.add_argument("--tail-s", type=float, default=1.0, help="detection: see WindowSpec.tail_s (0.5 = react sooner)")
     ap.add_argument("--sampling", default="window", choices=("window", "episode"),
                     help="episode: long freezes and long recordings get less weight, in training and when "
                          "choosing the best epoch (see episode_weights)")
@@ -209,7 +210,7 @@ def main(argv=None):
     np.random.seed(args.seed)
     device = torch.device(__import__("os").environ.get("FG_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
     spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s, min_gap_s=args.min_gap_s,
-                       onset_only_s=args.onset_only_s)
+                       onset_only_s=args.onset_only_s, tail_s=args.tail_s)
     data = args.data or processed_dir()
     args.out.mkdir(parents=True, exist_ok=True)
     print(f"device={device} data={data} out={args.out} spec={spec}")

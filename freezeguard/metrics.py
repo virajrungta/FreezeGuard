@@ -131,17 +131,18 @@ def detection_event_metrics(streams: list[dict], threshold: float, refractory_s:
     }
 
 
-def pick_detection_threshold(streams: list[dict], max_false_alarms_per_hour: float = 2.0) -> dict:
+def pick_detection_threshold(streams: list[dict], max_false_alarms_per_hour: float = 2.0,
+                             refractory_s: float = 5.0) -> dict:
     """Threshold that buzzes within 2 s for the most freezes, within the false-alarm budget.
     Pick it on validation data, then apply it unchanged to the test sets."""
     all_scores = np.concatenate([s["scores"][s["valid"]] for s in streams])
     qs = 1 - np.logspace(-5, np.log10(0.5), 200)
     best = None
     for thr in np.unique(np.quantile(all_scores, qs)):
-        m = detection_event_metrics(streams, thr)
+        m = detection_event_metrics(streams, thr, refractory_s)
         if m["false_alarms_per_hour"] <= max_false_alarms_per_hour and (best is None or m["within_2s"] > best["within_2s"]):
             best = m
-    return best or detection_event_metrics(streams, float(all_scores.max()))
+    return best or detection_event_metrics(streams, float(all_scores.max()), refractory_s)
 
 
 def pick_threshold(streams: list[dict], lead_min_s: float, lead_max_s: float,
