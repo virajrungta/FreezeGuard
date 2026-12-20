@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from freezeguard import metrics as M
-from freezeguard.train import Windows, episode_weights
+from freezeguard.train import Windows, episode_weights, hard_negative_boost
 from freezeguard.windows import Recording, WindowSpec
 
 def rec(n_s, freezes, rid="r", subj="s"):
@@ -51,6 +51,12 @@ def quiet_period():  # buzz at 8 s hides a freeze at 10 s for 5 s, but not for 2
     s = [det([8., 10.5], [1, 1], [False, False], [False, True], [10.2], [3.8])]
     assert M.detection_event_metrics(s, .5, 5.)["within_2s"] == 0 and M.detection_event_metrics(s, .5, 2.)["within_2s"] == 1
 
+def hard_negatives():  # walking sway 1-100 s, trembling 100-120 s, freeze 130-140 s: only the trembling is boosted
+    r = rec(160, [(130, 140)]); t = np.arange(r.x.shape[1]) / 64
+    r.x[0] = np.where((t > 100) & (t < 120), np.sin(2 * np.pi * 5 * t), np.sin(2 * np.pi * 1.5 * t))
+    ds = Windows([r], WindowSpec(win_s=2.), task="detect"); b = hard_negative_boost(ds, 3.); e = ds.index[:, 1] / 64
+    assert (b[ds.y == 1] == 1).all() and (b[(e > 103) & (e < 119)] == 3).mean() > .9 and (b[e < 95] == 3).mean() < .15, b.mean()
+
 def sampling():  # a 100 s freeze must not outweigh a 2 s one by its full length
     ds = Windows([rec(200, [(20, 22), (60, 160)])], WindowSpec(win_s=2.), task="detect"); w = episode_weights(ds); e = ds.index[:, 1] / 64
     short, long_ = w[(ds.y == 1) & (e < 40)], w[(ds.y == 1) & (e > 40)]
@@ -58,7 +64,7 @@ def sampling():  # a 100 s freeze must not outweigh a 2 s one by its full length
 
 if __name__ == "__main__":
     bad = 0
-    for f in (early_buzz, true_false_alarm, after_short_freeze, unreachable, threshold_search, faster_label, quiet_period, sampling):
+    for f in (early_buzz, true_false_alarm, after_short_freeze, unreachable, threshold_search, faster_label, quiet_period, hard_negatives, sampling):
         try: f(); print("ok    ", f.__name__)
         except Exception as x: bad += 1; print("FAILED", f.__name__, type(x).__name__, str(x)[:200])
     sys.exit(bad > 0)

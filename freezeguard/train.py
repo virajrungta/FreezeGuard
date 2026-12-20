@@ -95,6 +95,18 @@ def episode_weights(ds: "Windows") -> np.ndarray:
     return 1 / np.sqrt(n[inv.ravel()])
 
 
+def hard_negative_boost(ds: "Windows", factor: float, chunk: int = 20000) -> np.ndarray:
+    """factor for non-freezing windows that tremble most (top quarter of the freeze index among moving
+    ones), 1 for the rest: these caused the most false alarms on validation people."""
+    fi, rms = np.empty(len(ds.y)), np.empty(len(ds.y))
+    for a in range(0, len(ds.y), chunk):
+        X = np.stack([ds.recs[i].x[:, e - ds.spec.win : e] for i, e in ds.index[a : a + chunk]])
+        fi[a : a + chunk] = freeze_index(X)
+        rms[a : a + chunk] = np.sqrt(((X - X.mean(2, keepdims=True)) ** 2).sum(1).mean(1))
+    moving = (ds.y == 0) & (rms >= 0.05)
+    return np.where(moving & (fi > np.quantile(fi[moving], 0.75)), factor, 1.0)
+
+
 def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0, base=None):
     """Each epoch: a fresh random subset with about pos_frac positives."""
     base = np.ones(len(y)) if base is None else np.asarray(base, float)
@@ -195,6 +207,7 @@ def main(argv=None):
     ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
     ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong", "domain"))
     ap.add_argument("--tail-s", type=float, default=1.0, help="detection: see WindowSpec.tail_s (0.5 = react sooner)")
+    ap.add_argument("--hard-negatives", type=float, default=1.0, help="show trembling-like non-freezing this many times more")
     ap.add_argument("--sampling", default="window", choices=("window", "episode"),
                     help="episode: long freezes and long recordings get less weight, in training and when "
                          "choosing the best epoch (see episode_weights)")
@@ -235,9 +248,14 @@ def main(argv=None):
     train_ds = Windows(by["train"], spec, augment=args.augment, task=args.task)
     print(f"train: {len(train_ds):,} windows, {int(train_ds.y.sum()):,} positive, "
           f"{len(split['train'])} subjects")
+    base = episode_weights(train_ds) if args.sampling == "episode" else np.ones(len(train_ds))
+    if args.hard_negatives != 1:
+        boost = hard_negative_boost(train_ds, args.hard_negatives)
+        print(f"hard negatives: {(boost > 1).sum():,} windows shown {args.hard_negatives:g}x as often")
+        base = base * boost
     loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
                         sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed,
-                                                 base=episode_weights(train_ds) if args.sampling == "episode" else None))
+                                                 base=base))
 
     model = build_model(args.model, dropout=args.dropout).to(device)
     print(f"model: {args.model}, {n_params(model):,} parameters (~{n_params(model) / 1024:.0f} KB as int8)")
