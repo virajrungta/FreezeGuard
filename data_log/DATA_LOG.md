@@ -1,6 +1,6 @@
 # FreezeGuard data log
 
-Last updated 2026-12-19 22:56. Based on commit 3478e77 of virajrungta/FreezeGuard.
+Last updated 2026-12-20 00:23. Based on commit 3478e77 of virajrungta/FreezeGuard.
 Every number is in `trials.csv`; original output files are in `results/`; my scripts and code edits are in `code/`.
 
 ## Changes
@@ -23,6 +23,8 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | 2026-12-19 | Per-person tuning (experiment 19) at equal false alarms | Threshold tuning: contest 24.9% -> 28.4%, no gain on Daphnet, worse on FoG-STAR. Retraining: Daphnet 14.2% -> 31.4%, worse on contest and FoG-STAR. |
 | 2026-12-19 | Wrote experiments 29, 30 and 31 | My own designs, since the repo had none with these numbers: 29 gentler per-person retraining, 30 detector plus next-freeze warning, 31 training on a second dataset. Eighteen small tests pass in total. |
 | 2026-12-19 | Experiment 30: detector plus next-freeze warning in one belt | Worse than the detector alone on every dataset at the same false-alarm budget (80/hour: contest 66.9% -> 59.0% helped, FoG-STAR 36.1% -> 27.8%, Daphnet 22.5% -> 14.5% with 25% of the budget for the warning). Not adopted. "Helped" = a buzz from 5 s before to 2 s after the start; in bursts, a buzz during one freeze can also count for the next, so these are not comparable with "caught within 2 s". |
+| 2026-12-20 | Experiment 29: gentler per-person retraining | Retraining only the last layer on a person's first half (chosen on validation people), caught within 2 s at equal false alarms: contest 26.7% -> 29.5% (could be chance), FoG-STAR 17.9% -> 38.5%, Daphnet 14.2% -> 29.9% (95% ranges above zero). Promising, not proven: 12 and 8 people, and FoG-STAR has 39 test freezes. |
+| 2026-12-20 | Experiment 29 checks | (1) Resetting each person's alarm level on a little data is what hurt experiment 19: adding it back drops full retraining to 19.3% on contest and 19.7% on FoG-STAR. (2) Retraining the last layer on another person's data gives 25.5% / 23.1% / 18.2%, so most of the gain looks personal, but own minus other is only clear for full retraining. (3) With alarm levels fixed in advance, last layer: FoG-STAR 22.2% at 93 false alarms/hour -> 28.2% at 63 (could be chance), Daphnet 7.2% at 28 -> 19.8% at 41, contest 33.1% at 114 -> 35.2% at 122 (could be chance). |
 
 
 ## Trials finished
@@ -55,7 +57,9 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | Smoothing before buzzing | 2026-12-19 21:48 | daphnet | 180 |
 | Hard negatives (validation only) | 2026-12-19 22:16 | contest validation, 19 people | 60 |
 | Final comparison: improved vs original detector | 2026-12-19 21:51 | Contest (unseen people) | 54 |
+| Exp 29 gentler per-person retraining | 2026-12-20 00:05 | Contest (unseen people) | 81 |
 | Exp 30 detector + next-freeze warning | 2026-12-19 22:50 | Contest (unseen people) | 200 |
+| Exp 29 checks | 2026-12-20 00:23 | Contest (unseen people) | 210 |
 
 ## Main sensor results (AUROC: 0.5 = chance, 1.0 = perfect)
 

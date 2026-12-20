@@ -78,6 +78,12 @@ for name,trial,st,keys,vals in (
             for m in ('caught_2s','long_caught_2s','fa_per_h'): add(v,trial,'contest validation (used to choose)',st,', '.join(f'{a}={b}' for a,b in zip(keys,k)),m,g[m].mean())
     for q in list(f.parent.glob('*.csv'))+list(f.parent.glob('*/results.json')):
         z=L/'results'/q.relative_to(X); z.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(q,z)
+f=X/'exp29/checks/summary.csv'
+if f.exists():
+    (L/'results/exp29/checks').mkdir(parents=True,exist_ok=True)
+    for q in f.parent.glob('*.csv'): shutil.copy2(q,L/'results/exp29/checks'/q.name)
+    for q in pd.read_csv(f).to_dict('records'):
+        for m in ('caught_2s','long_caught_2s','fa_per_h','gain_lo95','gain_hi95'): add(f,'Exp 29 checks',q['set'],'mean of 3 runs; '+q['scoring'],f"retrained={q['retrained']}, on_data={q['on_data']}, level={q['level']}",m,q[m])
 d=pd.DataFrame(rows).round(4); d.to_csv(L/'trials.csv',index=False)
 t=d.groupby('trial',sort=False).agg(finished=('finished','max'),data=('data','first'),rows=('value','size'))
 main=d[d.metric.eq('AUROC')&d.trial.str.contains('Exp 2[48]')&~d.item.str.startswith('walking')]
