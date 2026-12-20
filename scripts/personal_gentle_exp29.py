@@ -132,7 +132,7 @@ def person_versions(model, recs, general: float, steps: int, device: str) -> dic
 def counts(streams, thr) -> list[float]:
     m, h = detection_event_metrics(streams, thr), sum(s["quiet_h"] for s in streams)
     n, long = m["freezes"], m["long_freezes"]
-    return [n, m["within_2s"] * n, long, m["long_within_2s"] * long if long else 0.0, m["false_alarms_per_hour"] * h if h else 0.0, h]
+    return [n, m["within_2s"] * n if n else 0.0, long, m["long_within_2s"] * long if long else 0.0, m["false_alarms_per_hour"] * h if h else 0.0, h]
 
 
 def score_version(people: dict, version) -> dict:

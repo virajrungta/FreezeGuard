@@ -61,6 +61,11 @@ def shares():
     w = dataset_share(np.random.default_rng(0).random(100), y, e, .25)
     for c in (0, 1): assert np.isclose(w[(y == c) & e].sum() / w[y == c].sum(), .25)
 
+def no_freeze_person_counts_zero():  # a person without freezes must not turn the pooled total into NaN
+    n = 200; x = dict(recording_id="r", times_s=np.arange(n) / 2, scores=np.linspace(0, 1, n), valid=np.ones(n, bool), fog_now=np.zeros(n, bool), fog_end=np.zeros(n, bool),
+                      all_onsets_s=np.zeros(0), onsets_s=np.zeros(0), durations_s=np.zeros(0), quiet_h=.03)
+    c = P.counts([x], .9); assert np.isfinite(c).all() and c[0] == c[1] == 0 and c[4] > 0, c
+
 def same_recipe():
     cfg = dict(seed=2, split_seed=0, sampling="episode", win_s=2.0, epochs=15); a = D.train_args(cfg, "daphnet", Path("o"), Path("d"))
     get = lambda k: a[a.index(k) + 1]; assert (get("--seed"), get("--split-seed"), get("--sampling"), get("--extra-data")) == ("2", "0", "episode", "daphnet")
@@ -68,7 +73,7 @@ def same_recipe():
 
 if __name__ == "__main__":
     bad = 0
-    for f in (head_only_moves_head, anchor_stays_closer, tuning_never_sees_test_half, simplest_tie_wins, combined_counts, budget_respected, shares, same_recipe):
+    for f in (head_only_moves_head, anchor_stays_closer, tuning_never_sees_test_half, simplest_tie_wins, combined_counts, budget_respected, shares, no_freeze_person_counts_zero, same_recipe):
         try: f(); print("ok    ", f.__name__)
         except Exception as x: bad += 1; print("FAILED", f.__name__, type(x).__name__, str(x)[:250])
     sys.exit(bad > 0)
