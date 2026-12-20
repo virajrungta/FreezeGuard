@@ -1,0 +1,8 @@
+cause,false_alarms,share_alarms,share_time,times_more_than_expected
+1 edge of a labelled freeze,52.0,0.186,0.058,3.214
+2 freeze starts within 2 s,24.0,0.086,0.048,1.784
+3 within 5 s after a freeze,19.333,0.069,0.049,1.407
+4 nearly still,40.667,0.145,0.209,0.696
+5 posture change (tilt >15 deg),2.333,0.008,0.063,0.131
+"6 moving, trembling-like",95.0,0.34,0.151,2.255
+"7 moving, ordinary",46.667,0.167,0.422,0.394

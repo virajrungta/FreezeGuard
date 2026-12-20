@@ -37,6 +37,30 @@ for p in O.glob('*/results.json'): q=L/'results'/p.relative_to(O); q.parent.mkdi
 for p in (B/'mine').glob('*'):
     if p.suffix in('.py','.sh'): shutil.copy2(p,L/'code'/p.name)
 (L/'code/repo_changes.patch').write_text(subprocess.run(['git','-C',str(B/'repo'),'diff'],capture_output=True,text=True).stdout)
+for name,trial,keys,vals in (('exp17/exp17.csv','Exp 17 re-freeze warning',['merge_gap_s','scorer','budget_per_h'],['sensitivity','random_sensitivity','fa_per_h']),
+    ('exp18/exp18.csv','Exp 18 adapting to new datasets',['variant','budget_per_h'],['window_auroc','within_2s','fa_per_h']),
+    ('exp19/exp19.csv','Exp 19 per-person tuning',['task','version'],['sensitivity','fa_per_h','matched_sensitivity','matched_fa_per_h']),
+    ('exp20/exp20.csv','Exp 20 gap-aware re-freeze warning',['scorer','budget_per_h'],['sensitivity','random_sensitivity','fa_per_h']),
+    ('exp22/exp22.csv','Exp 22 int8 version',['version','budget_per_h'],['window_auroc','within_2s','fa_per_h']),
+    ('smooth.csv','Smoothing before buzzing',['rule','budget'],['within_2s','long_within_2s','fa_per_h'])):
+    f=O/name
+    if f.exists():
+        for k,g in pd.read_csv(f).groupby(['set']+keys):
+            for m in vals: add(f,trial,k[0],'original detector, original scoring, mean of 3 runs',', '.join(f'{a}={b}' for a,b in zip(keys,k[1:])),m,g[m].mean())
+f=B/'fix/outputs/hard_validation.csv'
+if f.exists():
+    (L/'results').mkdir(exist_ok=True); shutil.copy2(f,L/'results/hard_validation.csv')
+    for q in pd.read_csv(f).to_dict('records'):
+        for m in ('auroc','caught_2s','long_caught_2s','fa_per_h','precision'): add(f,'Hard negatives (validation only)','contest validation, 19 people','3 s quiet period, corrected scoring',f"{q['system']}, budget {q['budget']}",m,q[m])
+C=B/'fix/outputs/compare'
+if (C/'unseen.csv').exists():
+    (L/'results/compare').mkdir(parents=True,exist_ok=True)
+    for p in C.iterdir(): shutil.copy2(p,L/'results/compare'/p.name)
+    for q in pd.read_csv(C/'unseen.csv').to_dict('records'):
+        for m in ('auroc','caught_2s','long_caught_2s','fa_per_h','precision','delay_s'): add(C/'unseen.csv','Final comparison: improved vs original detector',q['set'],'corrected scoring; chosen on validation people',q['version'],m,q[m])
+    for p in (B/'fix/outputs').glob('detect_*/results.*'):
+        z=L/'results/improved'/p.parent.name/p.name; z.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(p,z)
+    (L/'code/accuracy_fixes.patch').write_text(subprocess.run(['git','-C',str(B/'fix'),'diff','3478e77'],capture_output=True,text=True).stdout)
 d=pd.DataFrame(rows).round(4); d.to_csv(L/'trials.csv',index=False)
 t=d.groupby('trial',sort=False).agg(finished=('finished','max'),data=('data','first'),rows=('value','size'))
 main=d[d.metric.eq('AUROC')&d.trial.str.contains('Exp 2[48]')&~d.item.str.startswith('walking')]

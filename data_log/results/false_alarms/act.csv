@@ -1,0 +1,8 @@
+act,false_alarms,share_alarms,share_time,times_more_than_expected
+sit,3.667,0.067,0.068,0.987
+sit-to-stand,3.667,0.067,0.038,1.776
+stand,33.0,0.595,0.163,3.643
+stand-to-sit,0.333,0.006,0.031,0.203
+turn,12.333,0.222,0.225,0.989
+unlabelled,0.0,0.0,0.011,0.0
+walk,2.333,0.042,0.463,0.09

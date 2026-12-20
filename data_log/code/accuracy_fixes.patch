@@ -1,0 +1,367 @@
+diff --git a/freezeguard/metrics.py b/freezeguard/metrics.py
+index 4f655eb..1a70728 100644
+--- a/freezeguard/metrics.py
++++ b/freezeguard/metrics.py
+@@ -48,7 +48,7 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
+         onsets_s  freeze start times (s)
+         quiet_h   hours of valid non-freezing time in the recording
+     """
+-    warned = warned_any = n_onsets = false_alarms = n_alarms = 0
++    warned = warned_any = n_onsets = false_alarms = n_alarms = n_reach = 0
+     leads, hours = [], 0.0
+     for s in streams:
+         alarms = alarms_from_scores(s["times_s"], s["scores"], s["usable"], threshold, refractory_s)
+@@ -56,7 +56,11 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
+         onsets = np.asarray(s["onsets_s"])
+         hours += s["quiet_h"]
+         n_onsets += len(onsets)
++        ut = np.asarray(s["times_s"])[np.asarray(s["usable"], bool)]
+         for o in onsets:
++            # could ANY allowed alarm have been in time? (no window may contain freezing, so a freeze
++            # soon after another one can never be warned about)
++            n_reach += bool(np.any((ut >= o - lead_max_s) & (ut <= o - lead_min_s)))
+             before = alarms[(alarms >= o - lead_max_s) & (alarms < o)]
+             if len(before):
+                 warned_any += 1
+@@ -72,6 +76,8 @@ def event_metrics(streams: list[dict], threshold: float, lead_min_s: float, lead
+         "freezes": int(n_onsets),
+         "sensitivity": warned / n_onsets if n_onsets else float("nan"),
+         "any_warning": warned_any / n_onsets if n_onsets else float("nan"),
++        "reachable_freezes": int(n_reach),
++        "sensitivity_reachable": warned / n_reach if n_reach else float("nan"),
+         "median_lead_s": float(np.median(leads)) if leads else float("nan"),
+         "false_alarms_per_hour": false_alarms / hours if hours else float("nan"),
+         "precision": 1 - false_alarms / n_alarms if n_alarms else float("nan"),
+@@ -86,14 +92,17 @@ def detection_event_metrics(streams: list[dict], threshold: float, refractory_s:
+     mostly freezing) and all_onsets_s. An alarm is correct if the person is freezing when it
+     fires; any other alarm is false. For each freeze: how soon after it starts is the first
+     alarm (counting only alarms within 5 s of the start)?"""
+-    n_onsets = within_1 = within_2 = false_alarms = n_long = long_within_2 = n_alarms = 0
++    n_onsets = within_1 = within_2 = false_alarms = n_long = long_within_2 = n_alarms = during_2 = 0
+     delays, hours = [], 0.0
+     for s in streams:
+         t = np.asarray(s["times_s"])
+         alarms = alarms_from_scores(t, s["scores"], s["valid"], threshold, refractory_s)
+         idx = np.searchsorted(t, alarms)
+         n_alarms += len(alarms)
+-        false_alarms += int((~np.asarray(s["fog_now"])[idx]).sum()) if len(idx) else 0
++        # Right if freezing at the moment it fires, or for most of the last second. fog_now alone called a
++        # buzz in the first half second of a freeze false, while also counting that freeze as caught.
++        right = np.asarray(s["fog_now"]) | np.asarray(s.get("fog_end", s["fog_now"]))
++        false_alarms += int((~right[idx]).sum()) if len(idx) else 0
+         hours += s["quiet_h"]
+         lengths = s.get("onset_durations_s", np.zeros(len(s["all_onsets_s"])))
+         for o, length in zip(np.asarray(s["all_onsets_s"]), lengths):
+@@ -106,11 +115,13 @@ def detection_event_metrics(streams: list[dict], threshold: float, refractory_s:
+                 within_1 += d <= 1.0
+                 within_2 += d <= 2.0
+                 long_within_2 += (length >= 3.0) and d <= 2.0
++                during_2 += d <= 2.0 and d <= length  # still freezing when it buzzed
+     return {
+         "threshold": float(threshold),
+         "freezes": n_onsets,
+         "within_1s": within_1 / n_onsets if n_onsets else float("nan"),
+         "within_2s": within_2 / n_onsets if n_onsets else float("nan"),
++        "within_2s_still_freezing": during_2 / n_onsets if n_onsets else float("nan"),
+         "median_delay_s": float(np.median(delays)) if delays else float("nan"),
+         # freezes of 3 s or more: the ones a cue could still help with
+         "precision": 1 - false_alarms / n_alarms if n_alarms else float("nan"),
+@@ -120,17 +131,18 @@ def detection_event_metrics(streams: list[dict], threshold: float, refractory_s:
+     }
+ 
+ 
+-def pick_detection_threshold(streams: list[dict], max_false_alarms_per_hour: float = 2.0) -> dict:
++def pick_detection_threshold(streams: list[dict], max_false_alarms_per_hour: float = 2.0,
++                             refractory_s: float = 5.0) -> dict:
+     """Threshold that buzzes within 2 s for the most freezes, within the false-alarm budget.
+     Pick it on validation data, then apply it unchanged to the test sets."""
+     all_scores = np.concatenate([s["scores"][s["valid"]] for s in streams])
+     qs = 1 - np.logspace(-5, np.log10(0.5), 200)
+     best = None
+     for thr in np.unique(np.quantile(all_scores, qs)):
+-        m = detection_event_metrics(streams, thr)
++        m = detection_event_metrics(streams, thr, refractory_s)
+         if m["false_alarms_per_hour"] <= max_false_alarms_per_hour and (best is None or m["within_2s"] > best["within_2s"]):
+             best = m
+-    return best or detection_event_metrics(streams, float(all_scores.max()))
++    return best or detection_event_metrics(streams, float(all_scores.max()), refractory_s)
+ 
+ 
+ def pick_threshold(streams: list[dict], lead_min_s: float, lead_max_s: float,
+@@ -148,8 +160,7 @@ def pick_threshold(streams: list[dict], lead_min_s: float, lead_max_s: float,
+         if m["false_alarms_per_hour"] <= max_false_alarms_per_hour:
+             if best is None or m["sensitivity"] >= best["sensitivity"]:
+                 best = m
+-        else:
+-            break
++        # no early stop: merging alarms (refractory period) means a lower threshold can give FEWER false alarms
+     return best or event_metrics(streams, float(candidates[-1]), lead_min_s, lead_max_s, refractory_s)
+ 
+ 
+diff --git a/freezeguard/train.py b/freezeguard/train.py
+index 90b51de..7133306 100644
+--- a/freezeguard/train.py
++++ b/freezeguard/train.py
+@@ -21,6 +21,7 @@ from pathlib import Path
+ import numpy as np
+ import pandas as pd
+ import torch
++from sklearn.metrics import average_precision_score
+ from torch.utils.data import DataLoader, Dataset
+ 
+ from . import TARGET_HZ
+@@ -83,9 +84,34 @@ class Windows(Dataset):
+         return torch.from_numpy(x), torch.tensor(float(self.y[k]))
+ 
+ 
+-def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0):
++def episode_weights(ds: "Windows") -> np.ndarray:
++    """Weight windows by 1/sqrt(group size): positives grouped by freeze, negatives by person. One
++    freeze of many minutes otherwise fills training, though it counts once when scoring."""
++    ons = [fog_onsets(r) for r in ds.recs]
++    subj = {s: k for k, s in enumerate(sorted({r.subject_id for r in ds.recs}))}
++    g = np.array([(1, i, np.searchsorted(ons[i], e)) if y else (0, subj[ds.recs[i].subject_id], 0)
++                  for (i, e), y in zip(ds.index, ds.y)])
++    _, inv, n = np.unique(g, axis=0, return_inverse=True, return_counts=True)
++    return 1 / np.sqrt(n[inv.ravel()])
++
++
++def hard_negative_boost(ds: "Windows", factor: float, chunk: int = 20000) -> np.ndarray:
++    """factor for non-freezing windows that tremble most (top quarter of the freeze index among moving
++    ones), 1 for the rest: these caused the most false alarms on validation people."""
++    fi, rms = np.empty(len(ds.y)), np.empty(len(ds.y))
++    for a in range(0, len(ds.y), chunk):
++        X = np.stack([ds.recs[i].x[:, e - ds.spec.win : e] for i, e in ds.index[a : a + chunk]])
++        fi[a : a + chunk] = freeze_index(X)
++        rms[a : a + chunk] = np.sqrt(((X - X.mean(2, keepdims=True)) ** 2).sum(1).mean(1))
++    moving = (ds.y == 0) & (rms >= 0.05)
++    return np.where(moving & (fi > np.quantile(fi[moving], 0.75)), factor, 1.0)
++
++
++def balanced_sampler(y: np.ndarray, n_per_epoch: int, pos_frac: float = 0.25, seed: int = 0, base=None):
+     """Each epoch: a fresh random subset with about pos_frac positives."""
+-    w = np.where(y == 1, pos_frac / max(y.sum(), 1), (1 - pos_frac) / max((y == 0).sum(), 1))
++    base = np.ones(len(y)) if base is None else np.asarray(base, float)
++    pos = np.asarray(y) == 1
++    w = np.where(pos, pos_frac * base / max(base[pos].sum(), 1e-12), (1 - pos_frac) * base / max(base[~pos].sum(), 1e-12))
+     return torch.utils.data.WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double), n_per_epoch,
+                                                   replacement=True, generator=torch.Generator().manual_seed(seed))
+ 
+@@ -122,6 +148,7 @@ def score_windows(model, recs: list[Recording], spec: WindowSpec, device, batch:
+             "usable": valid & ~in_fog,
+             "valid": valid,
+             "fog_now": fog_now,
++            "fog_end": np.asarray(r.fog)[ends - 1],  # freezing at the instant the window ends
+             "onsets_s": fog_onsets(r, spec.min_gap_s) / TARGET_HZ,  # freezes we try to warn about
+             "all_onsets_s": fog_onsets(r) / TARGET_HZ,  # any freeze: an alarm before one isn't false
+             "onset_durations_s": _freeze_lengths(r.fog, fog_onsets(r)) / TARGET_HZ,
+@@ -144,6 +171,8 @@ def evaluate(name, model, recs, spec, device, threshold=None, fi_threshold=None,
+     res = {"set": name, "subjects": len({r.subject_id for r in recs}), "recordings": len(recs),
+            "model_window": window_metrics(ds.y, np.array(p)),
+            "freeze_index_window": window_metrics(ds.y, np.array(pfi))}
++    if 0 < ds.y.sum() < len(ds.y):  # every freeze and person counts more equally than in plain AUPRC
++        res["model_window"]["auprc_episode"] = float(average_precision_score(ds.y, p, sample_weight=episode_weights(ds)))
+     if threshold is not None:
+         fi_streams = [{**s, "scores": s["fi"]} for s in streams]
+         if task == "detect":
+@@ -177,6 +206,11 @@ def main(argv=None):
+     ap.add_argument("--weight-decay", type=float, default=1e-3)
+     ap.add_argument("--dropout", type=float, default=None, help="override the model's dropout")
+     ap.add_argument("--augment", default="basic", choices=("none", "basic", "strong", "domain"))
++    ap.add_argument("--tail-s", type=float, default=1.0, help="detection: see WindowSpec.tail_s (0.5 = react sooner)")
++    ap.add_argument("--hard-negatives", type=float, default=1.0, help="show trembling-like non-freezing this many times more")
++    ap.add_argument("--sampling", default="window", choices=("window", "episode"),
++                    help="episode: long freezes and long recordings get less weight, in training and when "
++                         "choosing the best epoch (see episode_weights)")
+     ap.add_argument("--min-gap-s", type=float, default=0.0,
+                     help="only predict freezes after this many freeze-free seconds (0 = all freezes)")
+     ap.add_argument("--onset-only-s", type=float, default=0.0,
+@@ -187,9 +221,9 @@ def main(argv=None):
+ 
+     torch.manual_seed(args.seed)
+     np.random.seed(args.seed)
+-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    device = torch.device(__import__("os").environ.get("FG_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
+     spec = WindowSpec(win_s=args.win_s, lead_min_s=args.lead_min_s, lead_max_s=args.lead_max_s, min_gap_s=args.min_gap_s,
+-                       onset_only_s=args.onset_only_s)
++                       onset_only_s=args.onset_only_s, tail_s=args.tail_s)
+     data = args.data or processed_dir()
+     args.out.mkdir(parents=True, exist_ok=True)
+     print(f"device={device} data={data} out={args.out} spec={spec}")
+@@ -214,8 +248,14 @@ def main(argv=None):
+     train_ds = Windows(by["train"], spec, augment=args.augment, task=args.task)
+     print(f"train: {len(train_ds):,} windows, {int(train_ds.y.sum()):,} positive, "
+           f"{len(split['train'])} subjects")
++    base = episode_weights(train_ds) if args.sampling == "episode" else np.ones(len(train_ds))
++    if args.hard_negatives != 1:
++        boost = hard_negative_boost(train_ds, args.hard_negatives)
++        print(f"hard negatives: {(boost > 1).sum():,} windows shown {args.hard_negatives:g}x as often")
++        base = base * boost
+     loader = DataLoader(train_ds, batch_size=args.batch, num_workers=args.workers,
+-                        sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed))
++                        sampler=balanced_sampler(train_ds.y, min(args.windows_per_epoch, len(train_ds) * 2), seed=args.seed,
++                                                 base=base))
+ 
+     model = build_model(args.model, dropout=args.dropout).to(device)
+     print(f"model: {args.model}, {n_params(model):,} parameters (~{n_params(model) / 1024:.0f} KB as int8)")
+@@ -236,7 +276,7 @@ def main(argv=None):
+             sched.step()
+             total += loss.item() * len(y)
+         val, _ = evaluate("contest_val", model, by["val"], spec, device, task=args.task)
+-        auprc = val["model_window"].get("auprc", float("nan"))
++        auprc = val["model_window"].get("auprc_episode" if args.sampling == "episode" else "auprc", float("nan"))
+         history.append({"epoch": epoch, "train_loss": total / len(loader.sampler), "val_auprc": auprc})
+         print(f"epoch {epoch:2d}  loss {history[-1]['train_loss']:.4f}  val AUPRC {auprc:.3f}  ({time.time() - t0:.0f}s)", flush=True)
+         if auprc > best:
+diff --git a/freezeguard/windows.py b/freezeguard/windows.py
+index 2383e67..2e4c7a9 100644
+--- a/freezeguard/windows.py
++++ b/freezeguard/windows.py
+@@ -34,6 +34,9 @@ class WindowSpec:
+     # within this many seconds; windows deeper into a freeze are left out. Teaches the model
+     # to recognise the START of a freeze rather than the middle of a long one.
+     onset_only_s: float = 0.0
++    # detection only: positive if at least half of the last tail_s seconds is freezing. Shorter = the
++    # model is taught to react sooner after a freeze starts.
++    tail_s: float = 1.0
+ 
+     @property
+     def win(self) -> int:
+@@ -117,7 +120,7 @@ def label_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.ndar
+     return ends[keep], fog_ahead[keep].astype(np.int8)
+ 
+ 
+-def label_detect_windows(rec: Recording, spec: WindowSpec, tail_s: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
++def label_detect_windows(rec: Recording, spec: WindowSpec) -> tuple[np.ndarray, np.ndarray]:
+     """DETECTION sanity check (not the project's task): is the person freezing right now?
+ 
+     For a window ending at time e:
+@@ -129,7 +132,7 @@ def label_detect_windows(rec: Recording, spec: WindowSpec, tail_s: float = 1.0)
+     ends = np.arange(spec.win, n + 1, spec.hop)
+     if len(ends) == 0:
+         return ends, ends.astype(np.int8)
+-    tail = int(round(tail_s * TARGET_HZ))
++    tail = int(round(spec.tail_s * TARGET_HZ))
+     cf = np.concatenate([[0], np.cumsum(rec.fog, dtype=np.int64)])
+     ci = np.concatenate([[0], np.cumsum(~rec.valid, dtype=np.int64)])
+     invalid = _window_sum(ci, ends - spec.win, ends) > 0
+diff --git a/scripts/models_exp27.py b/scripts/models_exp27.py
+index 0ed7614..29de531 100644
+--- a/scripts/models_exp27.py
++++ b/scripts/models_exp27.py
+@@ -342,7 +342,7 @@ def main(argv=None):
+     ap.add_argument("--out", type=Path, default=Path("outputs/exp27"))
+     args = ap.parse_args(argv)
+     args.out.mkdir(parents=True, exist_ok=True)
+-    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    dev = torch.device(__import__("os").environ.get("FG_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
+ 
+     samples, recs = load("contest", args.data)
+     recs = recs[recs["dataset"] != "contest_notype"]
+diff --git a/scripts/sensors_exp24.py b/scripts/sensors_exp24.py
+index 7d75e8a..938c730 100644
+--- a/scripts/sensors_exp24.py
++++ b/scripts/sensors_exp24.py
+@@ -260,9 +260,9 @@ def main(argv=None):
+         sets["all sensors"] = [c for c in sets["all sensors"] if df[c].dtype != bool and c not in ("subject", "rec", "t")]
+     # a sensor set is only scored if (nearly) everyone kept has that sensor
+     sets = {k: v for k, v in sets.items() if v and df[v[0]].notna().mean() > 0.95}
+-    if "back" not in sets:
+-        sets["back"] = sets.get("shin", next(iter(sets.values())))  # reference for the paired differences
+-        print("no lower-back IMU for everyone: differences are vs the shin instead")
++    ref = "back" if "back" in sets else "shin" if "shin" in sets else next(iter(sets))  # for paired differences
++    if ref != "back":
++        print(f"no lower-back IMU for everyone: *_vs_back columns are differences vs {ref!r} instead")
+     print("sensor sets scored:", list(sets))
+     rows = []
+     for target in ("detect", "predict"):
+@@ -278,11 +278,11 @@ def main(argv=None):
+             extra = {}
+             if walk is not None:
+                 w = ok & walk
+-                dw = bw[k] - bw["back"]
++                dw = bw[k] - bw[ref]
+                 extra = {"auroc_walking": roc_auc_score(y[w], p[w]), "walk_lo95": np.quantile(bw[k], 0.025),
+                          "walk_hi95": np.quantile(bw[k], 0.975), "walk_diff_vs_back": dw.mean(),
+                          "walk_p_not_better": float((dw <= 0).mean())}
+-            d = boots[k] - boots["back"] if "back" in boots else np.full(1, np.nan)
++            d = boots[k] - boots[ref]
+             rows.append({"target": target, "sensors": k, "features": len(sets[k]),
+                          "auroc": roc_auc_score(y[ok], p[ok]), "lo95": np.quantile(boots[k], 0.025),
+                          "hi95": np.quantile(boots[k], 0.975), "diff_vs_back": d.mean(),
+diff --git a/tests/test_scoring.py b/tests/test_scoring.py
+new file mode 100644
+index 0000000..07ca05e
+--- /dev/null
++++ b/tests/test_scoring.py
+@@ -0,0 +1,70 @@
++"""Small made-up cases with known answers.  python tests/test_scoring.py"""
++import sys
++from pathlib import Path
++import numpy as np
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from freezeguard import metrics as M
++from freezeguard.train import Windows, episode_weights, hard_negative_boost
++from freezeguard.windows import Recording, WindowSpec
++
++def rec(n_s, freezes, rid="r", subj="s"):
++    f = np.zeros(n_s * 64, bool)
++    for a, b in freezes: f[int(a * 64):int(b * 64)] = True
++    return Recording(rid, subj, "d", np.zeros((3, len(f)), np.float32), f, np.ones(len(f), bool))
++
++def det(t, sc, fog_now, fog_end, onset, dur):
++    return dict(times_s=np.array(t), scores=np.array(sc), valid=np.ones(len(t), bool), fog_now=np.array(fog_now), fog_end=np.array(fog_end),
++                all_onsets_s=np.array(onset), onset_durations_s=np.array(dur), quiet_h=1.0)
++
++def early_buzz():  # freeze 10.2-14 s, buzz at 10.5: caught, so it must not also be a false alarm
++    m = M.detection_event_metrics([det([10., 10.5, 11.], [0, 1, 0], [False, False, True], [False, True, True], [10.2], [3.8])], .5)
++    assert m["within_2s"] == 1 and m["false_alarms_per_hour"] == 0, m
++
++def true_false_alarm():  # nobody freezing: still counted as false
++    m = M.detection_event_metrics([det([5., 10.], [1, 0], [False, False], [False, False], [10.2], [3.8])], .5)
++    assert m["false_alarms_per_hour"] == 1, m
++
++def after_short_freeze():  # 0.4 s freeze, buzz 1 s after it began: not "still freezing"
++    m = M.detection_event_metrics([det([11.], [1], [False], [False], [10.], [.4])], .5)
++    assert m["within_2s"] == 1 and m["within_2s_still_freezing"] == 0, m
++
++def unreachable():  # second freeze starts 1 s after the first ends: no allowed moment 2-5 s before it
++    t = np.arange(4, 40, .5); ok = (t < 20) | (t > 34)
++    m = M.event_metrics([dict(times_s=t, scores=(t == 16.5).astype(float), usable=ok, onsets_s=np.array([20., 25.]), quiet_h=1.)], .5, 2, 5)
++    assert m["freezes"] == 2 and m["reachable_freezes"] == 1 and m["sensitivity"] == .5 and m["sensitivity_reachable"] == 1, m
++
++def threshold_search():
++    # Freezes at 94 and 103 s. High threshold: one buzz at 97.5 s, false. Lower threshold: 93 s (before the
++    # first freeze, right), which silences 97.5, then 98 s (5 s before the second, right): no false alarms.
++    t = np.r_[np.arange(1., 60.), 93., 97.5, 98.]; sc = np.r_[np.zeros(59), .8, .9, .8]
++    s = [dict(times_s=t, scores=sc, usable=np.ones(len(t), bool), onsets_s=np.array([94., 103.]), quiet_h=1.)]
++    m = M.pick_threshold(s, 2, 5, .5)
++    assert m["sensitivity"] == .5 and m["false_alarms_per_hour"] == 0, m
++
++def faster_label():  # freeze starts at 20 s; a window ending 0.3 s in counts only with the shorter tail
++    r = rec(60, [(20, 30)]); r.fog[:] = False; r.fog[int(20.2 * 64):30 * 64] = True
++    from freezeguard.windows import label_detect_windows as lab
++    get = lambda tail: dict(zip(*lab(r, WindowSpec(win_s=2., tail_s=tail)))).get(int(20.5 * 64))
++    assert get(.5) == 1 and get(1.) is None, (get(.5), get(1.))
++
++def quiet_period():  # buzz at 8 s hides a freeze at 10 s for 5 s, but not for 2 s
++    s = [det([8., 10.5], [1, 1], [False, False], [False, True], [10.2], [3.8])]
++    assert M.detection_event_metrics(s, .5, 5.)["within_2s"] == 0 and M.detection_event_metrics(s, .5, 2.)["within_2s"] == 1
++
++def hard_negatives():  # walking sway 1-100 s, trembling 100-120 s, freeze 130-140 s: only the trembling is boosted
++    r = rec(160, [(130, 140)]); t = np.arange(r.x.shape[1]) / 64
++    r.x[0] = np.where((t > 100) & (t < 120), np.sin(2 * np.pi * 5 * t), np.sin(2 * np.pi * 1.5 * t))
++    ds = Windows([r], WindowSpec(win_s=2.), task="detect"); b = hard_negative_boost(ds, 3.); e = ds.index[:, 1] / 64
++    assert (b[ds.y == 1] == 1).all() and (b[(e > 103) & (e < 119)] == 3).mean() > .9 and (b[e < 95] == 3).mean() < .15, b.mean()
++
++def sampling():  # a 100 s freeze must not outweigh a 2 s one by its full length
++    ds = Windows([rec(200, [(20, 22), (60, 160)])], WindowSpec(win_s=2.), task="detect"); w = episode_weights(ds); e = ds.index[:, 1] / 64
++    short, long_ = w[(ds.y == 1) & (e < 40)], w[(ds.y == 1) & (e > 40)]
++    r = long_.sum() / short.sum(); assert np.isclose(r, np.sqrt(len(long_) / len(short))) and r < len(long_) / len(short) / 2, r
++
++if __name__ == "__main__":
++    bad = 0
++    for f in (early_buzz, true_false_alarm, after_short_freeze, unreachable, threshold_search, faster_label, quiet_period, hard_negatives, sampling):
++        try: f(); print("ok    ", f.__name__)
++        except Exception as x: bad += 1; print("FAILED", f.__name__, type(x).__name__, str(x)[:200])
++    sys.exit(bad > 0)

@@ -1,0 +1,145 @@
+run,set,seconds_vs_start,evidence,windows
+detect_v1_s0,Contest (unseen people),-1.875,0.0,1100
+detect_v1_s0,Contest (unseen people),-1.625,0.0,1100
+detect_v1_s0,Contest (unseen people),-1.375,0.13379919607048998,1100
+detect_v1_s0,Contest (unseen people),-1.125,0.11378572839285024,1100
+detect_v1_s0,Contest (unseen people),-0.875,0.12064315894076635,1100
+detect_v1_s0,Contest (unseen people),-0.625,0.1294530647790602,1100
+detect_v1_s0,Contest (unseen people),-0.375,0.125670751334123,1100
+detect_v1_s0,Contest (unseen people),-0.125,0.13075369672642087,1100
+detect_v1_s0,Contest (unseen people),0.125,0.13438607801293767,1100
+detect_v1_s0,Contest (unseen people),0.375,0.1320811469214321,1100
+detect_v1_s0,Contest (unseen people),0.625,0.1280117232956259,1100
+detect_v1_s0,Contest (unseen people),0.875,0.1278409103192919,1100
+detect_v1_s0,Contest (unseen people),1.125,0.12421366720193285,1100
+detect_v1_s0,Contest (unseen people),1.375,0.1250736468937248,1100
+detect_v1_s0,Contest (unseen people),1.625,0.11067924370460708,1100
+detect_v1_s0,Contest (unseen people),1.875,0.10735457594328011,1100
+detect_v1_s0,FoG-STAR,-1.875,0.0,109
+detect_v1_s0,FoG-STAR,-1.625,0.0,109
+detect_v1_s0,FoG-STAR,-1.375,0.0,109
+detect_v1_s0,FoG-STAR,-1.125,0.06495227587098877,109
+detect_v1_s0,FoG-STAR,-0.875,0.05483613795368001,109
+detect_v1_s0,FoG-STAR,-0.625,0.0803128560451237,109
+detect_v1_s0,FoG-STAR,-0.375,0.10971673914732841,109
+detect_v1_s0,FoG-STAR,-0.125,0.13699374109695572,109
+detect_v1_s0,FoG-STAR,0.125,0.14726441677278243,109
+detect_v1_s0,FoG-STAR,0.375,0.1339128563517133,109
+detect_v1_s0,FoG-STAR,0.625,0.12041789206195291,109
+detect_v1_s0,FoG-STAR,0.875,0.13481594207360573,109
+detect_v1_s0,FoG-STAR,1.125,0.14264804137389311,109
+detect_v1_s0,FoG-STAR,1.375,0.124147310148045,109
+detect_v1_s0,FoG-STAR,1.625,0.12749889979890563,109
+detect_v1_s0,FoG-STAR,1.875,0.12804304882884027,109
+detect_v1_s0,Daphnet,-1.875,0.0,252
+detect_v1_s0,Daphnet,-1.625,0.0,252
+detect_v1_s0,Daphnet,-1.375,0.1118877109309489,252
+detect_v1_s0,Daphnet,-1.125,0.08819786053246413,252
+detect_v1_s0,Daphnet,-0.875,0.13272707446423523,252
+detect_v1_s0,Daphnet,-0.625,0.11145395949563902,252
+detect_v1_s0,Daphnet,-0.375,0.1256925873827107,252
+detect_v1_s0,Daphnet,-0.125,0.14384959040570164,252
+detect_v1_s0,Daphnet,0.125,0.11941582361839942,252
+detect_v1_s0,Daphnet,0.375,0.13275303244466027,252
+detect_v1_s0,Daphnet,0.625,0.12974029393209255,252
+detect_v1_s0,Daphnet,0.875,0.13491004511793542,252
+detect_v1_s0,Daphnet,1.125,0.12211861087578452,252
+detect_v1_s0,Daphnet,1.375,0.12728014551517744,252
+detect_v1_s0,Daphnet,1.625,0.13296520340175866,252
+detect_v1_s0,Daphnet,1.875,0.106679328950122,252
+detect_v1_s1,Contest (unseen people),-1.875,0.0,782
+detect_v1_s1,Contest (unseen people),-1.625,0.0,782
+detect_v1_s1,Contest (unseen people),-1.375,0.08714130030390113,782
+detect_v1_s1,Contest (unseen people),-1.125,0.10610487302924451,782
+detect_v1_s1,Contest (unseen people),-0.875,0.11240317768305041,782
+detect_v1_s1,Contest (unseen people),-0.625,0.12435253425117236,782
+detect_v1_s1,Contest (unseen people),-0.375,0.12828392893279986,782
+detect_v1_s1,Contest (unseen people),-0.125,0.13432990064085193,782
+detect_v1_s1,Contest (unseen people),0.125,0.12841694413614854,782
+detect_v1_s1,Contest (unseen people),0.375,0.12105711979426037,782
+detect_v1_s1,Contest (unseen people),0.625,0.1299076507410118,782
+detect_v1_s1,Contest (unseen people),0.875,0.1316679254048832,782
+detect_v1_s1,Contest (unseen people),1.125,0.13580192682347123,782
+detect_v1_s1,Contest (unseen people),1.375,0.1379886728300938,782
+detect_v1_s1,Contest (unseen people),1.625,0.11957836824116477,782
+detect_v1_s1,Contest (unseen people),1.875,0.09374017220650499,782
+detect_v1_s1,FoG-STAR,-1.875,0.0,80
+detect_v1_s1,FoG-STAR,-1.625,0.0,80
+detect_v1_s1,FoG-STAR,-1.375,0.0,80
+detect_v1_s1,FoG-STAR,-1.125,0.043310028604335256,80
+detect_v1_s1,FoG-STAR,-0.875,0.05104877520352602,80
+detect_v1_s1,FoG-STAR,-0.625,0.06436526184968118,80
+detect_v1_s1,FoG-STAR,-0.375,0.09037811946311397,80
+detect_v1_s1,FoG-STAR,-0.125,0.11092215736268782,80
+detect_v1_s1,FoG-STAR,0.125,0.12441265169467966,80
+detect_v1_s1,FoG-STAR,0.375,0.1254155408163127,80
+detect_v1_s1,FoG-STAR,0.625,0.15044523204995108,80
+detect_v1_s1,FoG-STAR,0.875,0.15263771449386235,80
+detect_v1_s1,FoG-STAR,1.125,0.15290987381795004,80
+detect_v1_s1,FoG-STAR,1.375,0.11585810352475025,80
+detect_v1_s1,FoG-STAR,1.625,0.1408935648558492,80
+detect_v1_s1,FoG-STAR,1.875,0.12957349718259326,80
+detect_v1_s1,Daphnet,-1.875,0.0,81
+detect_v1_s1,Daphnet,-1.625,0.0,81
+detect_v1_s1,Daphnet,-1.375,0.10865185558795928,81
+detect_v1_s1,Daphnet,-1.125,0.10442243795841932,81
+detect_v1_s1,Daphnet,-0.875,0.12086944693389039,81
+detect_v1_s1,Daphnet,-0.625,0.0779436146018698,81
+detect_v1_s1,Daphnet,-0.375,0.09442284192163043,81
+detect_v1_s1,Daphnet,-0.125,0.12289892233697311,81
+detect_v1_s1,Daphnet,0.125,0.13725191085232477,81
+detect_v1_s1,Daphnet,0.375,0.1606463330402358,81
+detect_v1_s1,Daphnet,0.625,0.1617090181232645,81
+detect_v1_s1,Daphnet,0.875,0.12390340087022783,81
+detect_v1_s1,Daphnet,1.125,0.11851281542488831,81
+detect_v1_s1,Daphnet,1.375,0.13581177207330863,81
+detect_v1_s1,Daphnet,1.625,0.09269845796128114,81
+detect_v1_s1,Daphnet,1.875,0.08428700826166627,81
+detect_v1_s2,Contest (unseen people),-1.875,0.0,1175
+detect_v1_s2,Contest (unseen people),-1.625,0.0,1175
+detect_v1_s2,Contest (unseen people),-1.375,0.08902480551576544,1175
+detect_v1_s2,Contest (unseen people),-1.125,0.10577459337192231,1175
+detect_v1_s2,Contest (unseen people),-0.875,0.11579148556726675,1175
+detect_v1_s2,Contest (unseen people),-0.625,0.1370997510799325,1175
+detect_v1_s2,Contest (unseen people),-0.375,0.13276115376481634,1175
+detect_v1_s2,Contest (unseen people),-0.125,0.1284464580608271,1175
+detect_v1_s2,Contest (unseen people),0.125,0.1252808152998962,1175
+detect_v1_s2,Contest (unseen people),0.375,0.13134467863664218,1175
+detect_v1_s2,Contest (unseen people),0.625,0.13263944765208444,1175
+detect_v1_s2,Contest (unseen people),0.875,0.1304300856318857,1175
+detect_v1_s2,Contest (unseen people),1.125,0.13228706407237892,1175
+detect_v1_s2,Contest (unseen people),1.375,0.12198487820897629,1175
+detect_v1_s2,Contest (unseen people),1.625,0.1033229642031539,1175
+detect_v1_s2,Contest (unseen people),1.875,0.09623194950505752,1175
+detect_v1_s2,FoG-STAR,-1.875,0.0,103
+detect_v1_s2,FoG-STAR,-1.625,0.0,103
+detect_v1_s2,FoG-STAR,-1.375,0.21415852010250092,103
+detect_v1_s2,FoG-STAR,-1.125,0.12166611532059808,103
+detect_v1_s2,FoG-STAR,-0.875,0.06228028433887582,103
+detect_v1_s2,FoG-STAR,-0.625,0.08962385899254253,103
+detect_v1_s2,FoG-STAR,-0.375,0.09571290572057478,103
+detect_v1_s2,FoG-STAR,-0.125,0.13125854713412433,103
+detect_v1_s2,FoG-STAR,0.125,0.12735074065211746,103
+detect_v1_s2,FoG-STAR,0.375,0.13935812976038486,103
+detect_v1_s2,FoG-STAR,0.625,0.1489596231932761,103
+detect_v1_s2,FoG-STAR,0.875,0.11871869372111837,103
+detect_v1_s2,FoG-STAR,1.125,0.1513990912298184,103
+detect_v1_s2,FoG-STAR,1.375,0.11458413022132043,103
+detect_v1_s2,FoG-STAR,1.625,0.12030538477172906,103
+detect_v1_s2,FoG-STAR,1.875,0.10731129039471086,103
+detect_v1_s2,Daphnet,-1.875,0.0,92
+detect_v1_s2,Daphnet,-1.625,0.0,92
+detect_v1_s2,Daphnet,-1.375,0.05045439302921295,92
+detect_v1_s2,Daphnet,-1.125,0.05794826912460849,92
+detect_v1_s2,Daphnet,-0.875,0.1125475213830841,92
+detect_v1_s2,Daphnet,-0.625,0.09964093671013148,92
+detect_v1_s2,Daphnet,-0.375,0.1579002716824553,92
+detect_v1_s2,Daphnet,-0.125,0.11015841645863035,92
+detect_v1_s2,Daphnet,0.125,0.10256661580642686,92
+detect_v1_s2,Daphnet,0.375,0.12975937291932635,92
+detect_v1_s2,Daphnet,0.625,0.1685982926186019,92
+detect_v1_s2,Daphnet,0.875,0.11986635440487915,92
+detect_v1_s2,Daphnet,1.125,0.14853137905519245,92
+detect_v1_s2,Daphnet,1.375,0.12750882870621152,92
+detect_v1_s2,Daphnet,1.625,0.08335628606220509,92
+detect_v1_s2,Daphnet,1.875,0.13751698213701063,92

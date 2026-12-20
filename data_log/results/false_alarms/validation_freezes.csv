@@ -1,0 +1,1291 @@
+run,subject,length,type,caught_2s,caught_5s
+detect_v1_s0,contest/6d43cd,>10s,turn,True,True
+detect_v1_s0,contest/6d43cd,1-2s,turn,True,True
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s0,contest/6d43cd,2-3s,turn,True,True
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s0,contest/6d43cd,5-10s,turn,False,False
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s0,contest/6d43cd,>10s,turn,False,True
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s0,contest/6d43cd,5-10s,turn,False,False
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s0,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s0,contest/6d43cd,>10s,turn,False,False
+detect_v1_s0,contest/6d43cd,3-5s,walking,True,True
+detect_v1_s0,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s0,contest/6d43cd,3-5s,turn,True,True
+detect_v1_s0,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s0,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s0,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s0,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s0,contest/6d43cd,3-5s,turn,True,True
+detect_v1_s0,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s0,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s0,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s0,contest/6d43cd,2-3s,start hesitation,False,False
+detect_v1_s0,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s0,contest/6d43cd,3-5s,turn,True,True
+detect_v1_s0,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s0,contest/f80d3a,3-5s,turn,False,False
+detect_v1_s0,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s0,contest/f80d3a,5-10s,turn,False,False
+detect_v1_s0,contest/f80d3a,2-3s,walking,True,True
+detect_v1_s0,contest/f80d3a,3-5s,walking,True,True
+detect_v1_s0,contest/f80d3a,1-2s,turn,True,True
+detect_v1_s0,contest/f80d3a,<1s,turn,False,True
+detect_v1_s0,contest/f80d3a,5-10s,walking,True,True
+detect_v1_s0,contest/f80d3a,<1s,walking,False,False
+detect_v1_s0,contest/f80d3a,2-3s,walking,False,False
+detect_v1_s0,contest/f80d3a,3-5s,turn,True,True
+detect_v1_s0,contest/f80d3a,3-5s,walking,True,True
+detect_v1_s0,contest/f80d3a,3-5s,walking,True,True
+detect_v1_s0,contest/50ee1c,<1s,turn,True,True
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s0,contest/50ee1c,3-5s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,walking,False,False
+detect_v1_s0,contest/50ee1c,1-2s,walking,False,False
+detect_v1_s0,contest/50ee1c,2-3s,walking,False,False
+detect_v1_s0,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,False
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,2-3s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,5-10s,turn,False,True
+detect_v1_s0,contest/51dc47,3-5s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,5-10s,turn,False,False
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,<1s,walking,False,False
+detect_v1_s0,contest/51dc47,2-3s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s0,contest/50ee1c,<1s,turn,True,True
+detect_v1_s0,contest/50ee1c,5-10s,turn,True,True
+detect_v1_s0,contest/50ee1c,2-3s,turn,True,True
+detect_v1_s0,contest/50ee1c,<1s,turn,False,False
+detect_v1_s0,contest/f80d3a,2-3s,walking,False,False
+detect_v1_s0,contest/f80d3a,1-2s,walking,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,5-10s,turn,False,False
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,False
+detect_v1_s0,contest/51dc47,1-2s,walking,False,False
+detect_v1_s0,contest/51dc47,1-2s,turn,False,False
+detect_v1_s0,contest/51dc47,<1s,start hesitation,False,False
+detect_v1_s0,contest/51dc47,<1s,walking,False,False
+detect_v1_s0,contest/51dc47,>10s,turn,False,False
+detect_v1_s0,contest/51dc47,5-10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,1-2s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,5-10s,turn,True,True
+detect_v1_s0,contest/51dc47,>10s,turn,False,True
+detect_v1_s0,contest/51dc47,>10s,turn,True,True
+detect_v1_s0,contest/51dc47,3-5s,turn,False,False
+detect_v1_s0,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,False
+detect_v1_s0,contest/2ef176,>10s,start hesitation,False,False
+detect_v1_s0,contest/2ef176,3-5s,walking,False,False
+detect_v1_s0,contest/2ef176,5-10s,turn,False,False
+detect_v1_s0,contest/2ef176,>10s,turn,False,False
+detect_v1_s0,contest/2ef176,>10s,turn,True,True
+detect_v1_s0,contest/2ef176,>10s,turn,False,False
+detect_v1_s0,contest/2ef176,2-3s,turn,False,False
+detect_v1_s0,contest/2ef176,>10s,turn,True,True
+detect_v1_s0,contest/2ef176,5-10s,walking,False,False
+detect_v1_s0,contest/2ef176,>10s,turn,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,start hesitation,False,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s0,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s0,contest/2ef176,>10s,turn,False,False
+detect_v1_s0,contest/2ef176,>10s,turn,False,True
+detect_v1_s0,contest/2ef176,>10s,turn,False,False
+detect_v1_s0,contest/2ef176,>10s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s0,contest/d3d4eb,2-3s,start hesitation,False,False
+detect_v1_s0,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s0,contest/2ef176,3-5s,turn,False,True
+detect_v1_s0,contest/2ef176,3-5s,turn,False,False
+detect_v1_s0,contest/2ef176,5-10s,turn,False,False
+detect_v1_s0,contest/2ef176,3-5s,walking,False,False
+detect_v1_s0,contest/2ef176,>10s,turn,False,True
+detect_v1_s0,contest/d3d4eb,5-10s,turn,False,False
+detect_v1_s0,contest/d3d4eb,2-3s,turn,True,True
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s0,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s0,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s0,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s0,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s0,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s0,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s0,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s0,contest/d3d4eb,<1s,turn,True,True
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,walking,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s0,contest/d3d4eb,5-10s,turn,False,True
+detect_v1_s0,contest/d3d4eb,<1s,turn,True,True
+detect_v1_s0,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s0,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s0,contest/d3d4eb,2-3s,start hesitation,True,True
+detect_v1_s0,contest/d3d4eb,>10s,turn,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,True,True
+detect_v1_s0,contest/d3d4eb,2-3s,walking,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,walking,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,False
+detect_v1_s0,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s0,contest/d3d4eb,<1s,walking,False,False
+detect_v1_s0,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s0,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s0,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s0,contest/7f9b0e,2-3s,turn,False,False
+detect_v1_s0,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s0,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s0,contest/d3d4eb,2-3s,turn,True,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,True
+detect_v1_s0,contest/d3d4eb,<1s,turn,False,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s0,contest/d3d4eb,<1s,turn,False,True
+detect_v1_s0,contest/2ef176,>10s,start hesitation,False,False
+detect_v1_s0,contest/2ef176,2-3s,turn,False,False
+detect_v1_s0,contest/2ef176,5-10s,turn,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s0,contest/d3d4eb,5-10s,turn,False,True
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,False
+detect_v1_s0,contest/d3d4eb,5-10s,turn,False,True
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s0,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s0,contest/d3d4eb,<1s,turn,False,False
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s0,contest/d3d4eb,<1s,turn,False,True
+detect_v1_s0,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s0,contest/2ef176,1-2s,walking,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s0,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s0,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s0,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s0,contest/d79889,1-2s,turn,False,False
+detect_v1_s0,contest/d79889,2-3s,turn,True,True
+detect_v1_s0,contest/d79889,<1s,turn,False,False
+detect_v1_s0,contest/d79889,1-2s,turn,False,False
+detect_v1_s0,contest/d79889,2-3s,turn,True,True
+detect_v1_s0,contest/d79889,<1s,walking,False,False
+detect_v1_s0,contest/d79889,1-2s,turn,False,False
+detect_v1_s0,contest/d79889,<1s,turn,False,False
+detect_v1_s0,contest/d79889,1-2s,turn,False,True
+detect_v1_s0,contest/d79889,<1s,turn,False,False
+detect_v1_s0,contest/d79889,<1s,turn,False,True
+detect_v1_s0,contest/d79889,<1s,turn,False,True
+detect_v1_s0,contest/d79889,3-5s,turn,False,False
+detect_v1_s0,contest/d79889,1-2s,turn,False,False
+detect_v1_s0,contest/d79889,<1s,turn,False,False
+detect_v1_s0,contest/d79889,3-5s,turn,False,False
+detect_v1_s0,contest/d79889,2-3s,turn,False,False
+detect_v1_s0,contest/d79889,<1s,turn,False,True
+detect_v1_s0,contest/d79889,<1s,turn,False,False
+detect_v1_s0,contest/d79889,<1s,walking,False,False
+detect_v1_s0,contest/d79889,<1s,walking,False,False
+detect_v1_s0,contest/a7d8c0,5-10s,turn,True,True
+detect_v1_s0,contest/a7d8c0,1-2s,turn,False,True
+detect_v1_s0,contest/a7d8c0,<1s,turn,True,True
+detect_v1_s0,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s0,contest/a7d8c0,3-5s,turn,False,False
+detect_v1_s0,contest/a7d8c0,1-2s,turn,False,True
+detect_v1_s0,contest/a7d8c0,2-3s,turn,False,False
+detect_v1_s0,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s0,contest/a7d8c0,3-5s,turn,True,True
+detect_v1_s0,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s0,contest/a7d8c0,5-10s,turn,False,False
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s0,contest/fc1e1b,1-2s,turn,False,False
+detect_v1_s0,contest/fc1e1b,2-3s,turn,False,False
+detect_v1_s0,contest/fc1e1b,>10s,turn,True,True
+detect_v1_s0,contest/fc1e1b,>10s,turn,True,True
+detect_v1_s0,contest/fc1e1b,5-10s,turn,False,True
+detect_v1_s0,contest/fc1e1b,>10s,turn,False,True
+detect_v1_s0,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s0,contest/fc1e1b,<1s,walking,False,False
+detect_v1_s0,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s0,contest/fc1e1b,5-10s,walking,False,False
+detect_v1_s0,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s0,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s0,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s0,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s0,contest/a7d8c0,1-2s,turn,True,True
+detect_v1_s0,contest/a7d8c0,>10s,walking,True,True
+detect_v1_s0,contest/d79889,2-3s,turn,False,True
+detect_v1_s0,contest/d79889,1-2s,turn,False,True
+detect_v1_s0,contest/d79889,1-2s,turn,False,False
+detect_v1_s0,contest/fc1e1b,1-2s,turn,False,False
+detect_v1_s0,contest/fc1e1b,3-5s,turn,False,True
+detect_v1_s0,contest/fc1e1b,5-10s,turn,False,False
+detect_v1_s0,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s0,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s0,contest/fc1e1b,5-10s,walking,True,True
+detect_v1_s0,contest/fc1e1b,5-10s,turn,False,False
+detect_v1_s0,contest/fc1e1b,3-5s,turn,False,False
+detect_v1_s0,contest/fc1e1b,3-5s,walking,False,False
+detect_v1_s0,contest/a7d8c0,<1s,turn,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,walking,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,walking,True,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/bae0ce,3-5s,turn,False,True
+detect_v1_s0,contest/f28003,5-10s,turn,False,True
+detect_v1_s0,contest/f28003,5-10s,start hesitation,False,False
+detect_v1_s0,contest/f28003,1-2s,turn,False,False
+detect_v1_s0,contest/f28003,<1s,turn,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,walking,False,False
+detect_v1_s0,contest/a9e866,3-5s,turn,False,True
+detect_v1_s0,contest/a9e866,3-5s,turn,False,True
+detect_v1_s0,contest/f28003,3-5s,turn,False,True
+detect_v1_s0,contest/f28003,1-2s,turn,False,False
+detect_v1_s0,contest/f28003,5-10s,walking,True,True
+detect_v1_s0,contest/f28003,3-5s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,5-10s,turn,False,True
+detect_v1_s0,contest/29f043,<1s,start hesitation,False,False
+detect_v1_s0,contest/29f043,<1s,walking,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,2-3s,walking,True,True
+detect_v1_s0,contest/a9e866,5-10s,turn,False,True
+detect_v1_s0,contest/29f043,<1s,turn,True,True
+detect_v1_s0,contest/29f043,<1s,turn,False,False
+detect_v1_s0,contest/29f043,2-3s,turn,False,False
+detect_v1_s0,contest/29f043,1-2s,turn,True,True
+detect_v1_s0,contest/29f043,<1s,walking,False,False
+detect_v1_s0,contest/bae0ce,3-5s,turn,False,True
+detect_v1_s0,contest/bae0ce,2-3s,turn,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/ee367e,5-10s,turn,True,True
+detect_v1_s0,contest/e8bb97,5-10s,turn,False,True
+detect_v1_s0,contest/e8bb97,>10s,turn,True,True
+detect_v1_s0,contest/29f043,<1s,start hesitation,False,True
+detect_v1_s0,contest/29f043,1-2s,turn,False,True
+detect_v1_s0,contest/29f043,1-2s,turn,False,False
+detect_v1_s0,contest/29f043,2-3s,turn,False,True
+detect_v1_s0,contest/29f043,5-10s,turn,True,True
+detect_v1_s0,contest/29f043,3-5s,walking,False,False
+detect_v1_s0,contest/29f043,>10s,turn,True,True
+detect_v1_s0,contest/618a90,3-5s,turn,False,False
+detect_v1_s0,contest/618a90,2-3s,turn,False,False
+detect_v1_s0,contest/618a90,1-2s,turn,False,False
+detect_v1_s0,contest/618a90,1-2s,turn,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,1-2s,turn,True,True
+detect_v1_s0,contest/ee367e,5-10s,turn,False,False
+detect_v1_s0,contest/29f043,1-2s,turn,True,True
+detect_v1_s0,contest/29f043,1-2s,walking,True,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/29f043,<1s,turn,True,True
+detect_v1_s0,contest/29f043,<1s,turn,True,True
+detect_v1_s0,contest/29f043,<1s,turn,False,False
+detect_v1_s0,contest/bae0ce,<1s,walking,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,walking,False,True
+detect_v1_s0,contest/a9e866,1-2s,turn,False,True
+detect_v1_s0,contest/a9e866,1-2s,turn,False,True
+detect_v1_s0,contest/ee367e,>10s,turn,False,True
+detect_v1_s0,contest/ee367e,>10s,turn,False,False
+detect_v1_s0,contest/ee367e,5-10s,start hesitation,True,True
+detect_v1_s0,contest/ee367e,5-10s,walking,False,True
+detect_v1_s0,contest/ee367e,3-5s,walking,True,True
+detect_v1_s0,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s0,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,2-3s,turn,True,True
+detect_v1_s0,contest/e8bb97,3-5s,turn,False,False
+detect_v1_s0,contest/e8bb97,>10s,turn,False,False
+detect_v1_s0,contest/e8bb97,2-3s,turn,False,False
+detect_v1_s0,contest/e8bb97,1-2s,turn,False,False
+detect_v1_s0,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/29f043,1-2s,turn,False,True
+detect_v1_s0,contest/29f043,2-3s,walking,False,False
+detect_v1_s0,contest/29f043,2-3s,walking,False,False
+detect_v1_s0,contest/e8bb97,5-10s,turn,False,False
+detect_v1_s0,contest/e8bb97,3-5s,turn,False,False
+detect_v1_s0,contest/e8bb97,5-10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/ee367e,1-2s,start hesitation,False,True
+detect_v1_s0,contest/ee367e,>10s,turn,False,True
+detect_v1_s0,contest/ee367e,1-2s,turn,False,False
+detect_v1_s0,contest/ee367e,3-5s,turn,True,True
+detect_v1_s0,contest/ee367e,2-3s,turn,False,True
+detect_v1_s0,contest/ee367e,3-5s,walking,False,True
+detect_v1_s0,contest/bae0ce,2-3s,turn,False,False
+detect_v1_s0,contest/f28003,3-5s,start hesitation,False,False
+detect_v1_s0,contest/f28003,>10s,walking,False,True
+detect_v1_s0,contest/f28003,>10s,turn,True,True
+detect_v1_s0,contest/f28003,>10s,turn,False,False
+detect_v1_s0,contest/f28003,>10s,walking,False,True
+detect_v1_s0,contest/e8bb97,2-3s,start hesitation,False,False
+detect_v1_s0,contest/e8bb97,>10s,turn,False,True
+detect_v1_s0,contest/e8bb97,5-10s,turn,False,False
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,walking,False,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s0,contest/a9e866,>10s,turn,True,True
+detect_v1_s0,contest/a9e866,>10s,walking,True,True
+detect_v1_s0,contest/a9e866,3-5s,turn,False,False
+detect_v1_s0,contest/f28003,3-5s,start hesitation,True,True
+detect_v1_s0,contest/f28003,>10s,turn,False,False
+detect_v1_s0,contest/f28003,>10s,turn,True,True
+detect_v1_s0,contest/f28003,>10s,turn,True,True
+detect_v1_s0,contest/f28003,5-10s,turn,True,True
+detect_v1_s0,contest/e8bb97,>10s,turn,False,False
+detect_v1_s0,contest/e8bb97,>10s,turn,False,False
+detect_v1_s0,contest/f28003,>10s,turn,False,True
+detect_v1_s0,contest/f28003,3-5s,walking,False,False
+detect_v1_s0,contest/f28003,2-3s,turn,False,True
+detect_v1_s0,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/6d43cd,>10s,turn,True,True
+detect_v1_s1,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s1,contest/6d43cd,2-3s,turn,True,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s1,contest/6d43cd,5-10s,turn,False,False
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s1,contest/6d43cd,>10s,turn,False,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s1,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s1,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s1,contest/6d43cd,>10s,turn,False,True
+detect_v1_s1,contest/6d43cd,3-5s,walking,True,True
+detect_v1_s1,contest/6d43cd,1-2s,turn,True,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,True,True
+detect_v1_s1,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s1,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s1,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s1,contest/6d43cd,2-3s,turn,False,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s1,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s1,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s1,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s1,contest/6d43cd,2-3s,start hesitation,False,False
+detect_v1_s1,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s1,contest/6d43cd,3-5s,turn,True,True
+detect_v1_s1,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s1,contest/f80d3a,3-5s,turn,False,False
+detect_v1_s1,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s1,contest/f80d3a,5-10s,turn,False,False
+detect_v1_s1,contest/f80d3a,2-3s,walking,True,True
+detect_v1_s1,contest/f80d3a,3-5s,walking,True,True
+detect_v1_s1,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s1,contest/f80d3a,<1s,turn,False,True
+detect_v1_s1,contest/f80d3a,5-10s,walking,True,True
+detect_v1_s1,contest/f80d3a,<1s,walking,False,False
+detect_v1_s1,contest/f80d3a,2-3s,walking,False,False
+detect_v1_s1,contest/f80d3a,3-5s,turn,True,True
+detect_v1_s1,contest/f80d3a,3-5s,walking,False,True
+detect_v1_s1,contest/f80d3a,3-5s,walking,False,True
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s1,contest/50ee1c,3-5s,turn,False,True
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,walking,False,False
+detect_v1_s1,contest/50ee1c,1-2s,walking,False,False
+detect_v1_s1,contest/50ee1c,2-3s,walking,False,False
+detect_v1_s1,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,False
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,2-3s,turn,False,False
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,5-10s,turn,False,True
+detect_v1_s1,contest/51dc47,3-5s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,5-10s,turn,False,False
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,<1s,walking,False,False
+detect_v1_s1,contest/51dc47,2-3s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/50ee1c,5-10s,turn,False,False
+detect_v1_s1,contest/50ee1c,2-3s,turn,True,True
+detect_v1_s1,contest/50ee1c,<1s,turn,False,False
+detect_v1_s1,contest/f80d3a,2-3s,walking,False,False
+detect_v1_s1,contest/f80d3a,1-2s,walking,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,False
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,5-10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,1-2s,walking,False,False
+detect_v1_s1,contest/51dc47,1-2s,turn,False,False
+detect_v1_s1,contest/51dc47,<1s,start hesitation,False,False
+detect_v1_s1,contest/51dc47,<1s,walking,False,False
+detect_v1_s1,contest/51dc47,>10s,turn,False,False
+detect_v1_s1,contest/51dc47,5-10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,1-2s,turn,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,5-10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,False,True
+detect_v1_s1,contest/51dc47,>10s,turn,True,True
+detect_v1_s1,contest/51dc47,3-5s,turn,False,False
+detect_v1_s1,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,False
+detect_v1_s1,contest/2ef176,>10s,start hesitation,False,False
+detect_v1_s1,contest/2ef176,3-5s,walking,False,False
+detect_v1_s1,contest/2ef176,5-10s,turn,False,False
+detect_v1_s1,contest/2ef176,>10s,turn,False,False
+detect_v1_s1,contest/2ef176,>10s,turn,True,True
+detect_v1_s1,contest/2ef176,>10s,turn,False,False
+detect_v1_s1,contest/2ef176,2-3s,turn,False,False
+detect_v1_s1,contest/2ef176,>10s,turn,True,True
+detect_v1_s1,contest/2ef176,5-10s,walking,False,False
+detect_v1_s1,contest/2ef176,>10s,turn,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,start hesitation,False,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s1,contest/2ef176,>10s,turn,False,False
+detect_v1_s1,contest/2ef176,>10s,turn,False,True
+detect_v1_s1,contest/2ef176,>10s,turn,False,False
+detect_v1_s1,contest/2ef176,>10s,turn,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,start hesitation,False,False
+detect_v1_s1,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s1,contest/2ef176,3-5s,turn,False,True
+detect_v1_s1,contest/2ef176,3-5s,turn,False,False
+detect_v1_s1,contest/2ef176,5-10s,turn,False,False
+detect_v1_s1,contest/2ef176,3-5s,walking,False,False
+detect_v1_s1,contest/2ef176,>10s,turn,False,True
+detect_v1_s1,contest/d3d4eb,5-10s,turn,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s1,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s1,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s1,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s1,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s1,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s1,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s1,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s1,contest/d3d4eb,<1s,turn,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s1,contest/d3d4eb,1-2s,walking,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s1,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s1,contest/d3d4eb,<1s,turn,True,True
+detect_v1_s1,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s1,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s1,contest/d3d4eb,2-3s,start hesitation,True,True
+detect_v1_s1,contest/d3d4eb,>10s,turn,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,walking,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,walking,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,False
+detect_v1_s1,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s1,contest/d3d4eb,<1s,walking,False,False
+detect_v1_s1,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s1,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s1,contest/7f9b0e,2-3s,turn,False,False
+detect_v1_s1,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s1,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,turn,True,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s1,contest/d3d4eb,<1s,turn,True,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s1,contest/d3d4eb,<1s,turn,False,False
+detect_v1_s1,contest/2ef176,>10s,start hesitation,False,False
+detect_v1_s1,contest/2ef176,2-3s,turn,False,False
+detect_v1_s1,contest/2ef176,5-10s,turn,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s1,contest/d3d4eb,5-10s,turn,False,True
+detect_v1_s1,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s1,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s1,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s1,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s1,contest/d3d4eb,<1s,turn,False,False
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,True
+detect_v1_s1,contest/d3d4eb,<1s,turn,False,True
+detect_v1_s1,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s1,contest/2ef176,1-2s,walking,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s1,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s1,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s1,contest/d79889,1-2s,turn,False,False
+detect_v1_s1,contest/d79889,2-3s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,turn,False,False
+detect_v1_s1,contest/d79889,1-2s,turn,False,False
+detect_v1_s1,contest/d79889,2-3s,turn,True,True
+detect_v1_s1,contest/d79889,<1s,walking,False,False
+detect_v1_s1,contest/d79889,1-2s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,turn,False,False
+detect_v1_s1,contest/d79889,1-2s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,turn,False,False
+detect_v1_s1,contest/d79889,3-5s,turn,False,False
+detect_v1_s1,contest/d79889,1-2s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,turn,False,False
+detect_v1_s1,contest/d79889,3-5s,turn,False,False
+detect_v1_s1,contest/d79889,2-3s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,turn,False,True
+detect_v1_s1,contest/d79889,<1s,turn,False,False
+detect_v1_s1,contest/d79889,<1s,walking,False,False
+detect_v1_s1,contest/d79889,<1s,walking,False,False
+detect_v1_s1,contest/a7d8c0,5-10s,turn,False,True
+detect_v1_s1,contest/a7d8c0,1-2s,turn,True,True
+detect_v1_s1,contest/a7d8c0,<1s,turn,True,True
+detect_v1_s1,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s1,contest/a7d8c0,3-5s,turn,False,False
+detect_v1_s1,contest/a7d8c0,1-2s,turn,False,True
+detect_v1_s1,contest/a7d8c0,2-3s,turn,False,False
+detect_v1_s1,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s1,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s1,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s1,contest/a7d8c0,3-5s,turn,True,True
+detect_v1_s1,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s1,contest/a7d8c0,5-10s,turn,False,False
+detect_v1_s1,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s1,contest/fc1e1b,1-2s,turn,False,False
+detect_v1_s1,contest/fc1e1b,2-3s,turn,False,False
+detect_v1_s1,contest/fc1e1b,>10s,turn,True,True
+detect_v1_s1,contest/fc1e1b,>10s,turn,True,True
+detect_v1_s1,contest/fc1e1b,5-10s,turn,False,True
+detect_v1_s1,contest/fc1e1b,>10s,turn,False,True
+detect_v1_s1,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s1,contest/fc1e1b,<1s,walking,False,False
+detect_v1_s1,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s1,contest/fc1e1b,5-10s,walking,False,False
+detect_v1_s1,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s1,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s1,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s1,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s1,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s1,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s1,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s1,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s1,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s1,contest/a7d8c0,>10s,walking,False,True
+detect_v1_s1,contest/d79889,2-3s,turn,False,False
+detect_v1_s1,contest/d79889,1-2s,turn,False,False
+detect_v1_s1,contest/d79889,1-2s,turn,False,False
+detect_v1_s1,contest/fc1e1b,1-2s,turn,False,False
+detect_v1_s1,contest/fc1e1b,3-5s,turn,False,True
+detect_v1_s1,contest/fc1e1b,5-10s,turn,False,False
+detect_v1_s1,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s1,contest/fc1e1b,>10s,turn,False,True
+detect_v1_s1,contest/fc1e1b,5-10s,walking,True,True
+detect_v1_s1,contest/fc1e1b,5-10s,turn,False,False
+detect_v1_s1,contest/fc1e1b,3-5s,turn,False,False
+detect_v1_s1,contest/fc1e1b,3-5s,walking,False,False
+detect_v1_s1,contest/a7d8c0,<1s,turn,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,walking,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,True,True
+detect_v1_s1,contest/a9e866,>10s,walking,True,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,True,True
+detect_v1_s1,contest/bae0ce,3-5s,turn,False,True
+detect_v1_s1,contest/f28003,5-10s,turn,False,True
+detect_v1_s1,contest/f28003,5-10s,start hesitation,False,False
+detect_v1_s1,contest/f28003,1-2s,turn,False,False
+detect_v1_s1,contest/f28003,<1s,turn,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,walking,False,False
+detect_v1_s1,contest/a9e866,3-5s,turn,False,True
+detect_v1_s1,contest/a9e866,3-5s,turn,False,True
+detect_v1_s1,contest/f28003,3-5s,turn,False,True
+detect_v1_s1,contest/f28003,1-2s,turn,False,False
+detect_v1_s1,contest/f28003,5-10s,walking,True,True
+detect_v1_s1,contest/f28003,3-5s,turn,True,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,True,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,5-10s,turn,False,True
+detect_v1_s1,contest/29f043,<1s,start hesitation,False,False
+detect_v1_s1,contest/29f043,<1s,walking,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,2-3s,walking,True,True
+detect_v1_s1,contest/a9e866,5-10s,turn,False,True
+detect_v1_s1,contest/29f043,<1s,turn,True,True
+detect_v1_s1,contest/29f043,<1s,turn,False,False
+detect_v1_s1,contest/29f043,2-3s,turn,False,False
+detect_v1_s1,contest/29f043,1-2s,turn,True,True
+detect_v1_s1,contest/29f043,<1s,walking,False,False
+detect_v1_s1,contest/bae0ce,3-5s,turn,False,False
+detect_v1_s1,contest/bae0ce,2-3s,turn,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/ee367e,5-10s,turn,True,True
+detect_v1_s1,contest/e8bb97,5-10s,turn,False,True
+detect_v1_s1,contest/e8bb97,>10s,turn,True,True
+detect_v1_s1,contest/29f043,<1s,start hesitation,False,True
+detect_v1_s1,contest/29f043,1-2s,turn,False,True
+detect_v1_s1,contest/29f043,1-2s,turn,False,False
+detect_v1_s1,contest/29f043,2-3s,turn,True,True
+detect_v1_s1,contest/29f043,5-10s,turn,False,True
+detect_v1_s1,contest/29f043,3-5s,walking,False,False
+detect_v1_s1,contest/29f043,>10s,turn,True,True
+detect_v1_s1,contest/618a90,3-5s,turn,False,False
+detect_v1_s1,contest/618a90,2-3s,turn,False,False
+detect_v1_s1,contest/618a90,1-2s,turn,False,False
+detect_v1_s1,contest/618a90,1-2s,turn,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,1-2s,turn,False,False
+detect_v1_s1,contest/ee367e,5-10s,turn,False,False
+detect_v1_s1,contest/29f043,1-2s,turn,True,True
+detect_v1_s1,contest/29f043,1-2s,walking,True,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/29f043,<1s,turn,True,True
+detect_v1_s1,contest/29f043,<1s,turn,False,False
+detect_v1_s1,contest/29f043,<1s,turn,False,False
+detect_v1_s1,contest/bae0ce,<1s,walking,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,walking,False,True
+detect_v1_s1,contest/a9e866,1-2s,turn,False,True
+detect_v1_s1,contest/a9e866,1-2s,turn,False,True
+detect_v1_s1,contest/ee367e,>10s,turn,False,True
+detect_v1_s1,contest/ee367e,>10s,turn,False,True
+detect_v1_s1,contest/ee367e,5-10s,start hesitation,True,True
+detect_v1_s1,contest/ee367e,5-10s,walking,False,True
+detect_v1_s1,contest/ee367e,3-5s,walking,True,True
+detect_v1_s1,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s1,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,2-3s,turn,True,True
+detect_v1_s1,contest/e8bb97,3-5s,turn,False,False
+detect_v1_s1,contest/e8bb97,>10s,turn,False,False
+detect_v1_s1,contest/e8bb97,2-3s,turn,False,False
+detect_v1_s1,contest/e8bb97,1-2s,turn,False,False
+detect_v1_s1,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,True,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/29f043,1-2s,turn,False,True
+detect_v1_s1,contest/29f043,2-3s,walking,False,False
+detect_v1_s1,contest/29f043,2-3s,walking,False,False
+detect_v1_s1,contest/e8bb97,5-10s,turn,False,False
+detect_v1_s1,contest/e8bb97,3-5s,turn,False,False
+detect_v1_s1,contest/e8bb97,5-10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/ee367e,1-2s,start hesitation,False,True
+detect_v1_s1,contest/ee367e,>10s,turn,False,True
+detect_v1_s1,contest/ee367e,1-2s,turn,True,True
+detect_v1_s1,contest/ee367e,3-5s,turn,True,True
+detect_v1_s1,contest/ee367e,2-3s,turn,False,False
+detect_v1_s1,contest/ee367e,3-5s,walking,False,True
+detect_v1_s1,contest/bae0ce,2-3s,turn,False,False
+detect_v1_s1,contest/f28003,3-5s,start hesitation,False,True
+detect_v1_s1,contest/f28003,>10s,walking,False,True
+detect_v1_s1,contest/f28003,>10s,turn,True,True
+detect_v1_s1,contest/f28003,>10s,turn,False,False
+detect_v1_s1,contest/f28003,>10s,walking,False,True
+detect_v1_s1,contest/e8bb97,2-3s,start hesitation,False,False
+detect_v1_s1,contest/e8bb97,>10s,turn,False,True
+detect_v1_s1,contest/e8bb97,5-10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,walking,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,turn,True,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s1,contest/a9e866,>10s,turn,True,True
+detect_v1_s1,contest/a9e866,>10s,walking,True,True
+detect_v1_s1,contest/a9e866,3-5s,turn,False,False
+detect_v1_s1,contest/f28003,3-5s,start hesitation,False,False
+detect_v1_s1,contest/f28003,>10s,turn,False,False
+detect_v1_s1,contest/f28003,>10s,turn,False,True
+detect_v1_s1,contest/f28003,>10s,turn,True,True
+detect_v1_s1,contest/f28003,5-10s,turn,False,False
+detect_v1_s1,contest/e8bb97,>10s,turn,False,False
+detect_v1_s1,contest/e8bb97,>10s,turn,True,True
+detect_v1_s1,contest/f28003,>10s,turn,False,False
+detect_v1_s1,contest/f28003,3-5s,walking,False,False
+detect_v1_s1,contest/f28003,2-3s,turn,False,True
+detect_v1_s1,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s2,contest/6d43cd,>10s,turn,False,True
+detect_v1_s2,contest/6d43cd,1-2s,turn,True,True
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s2,contest/6d43cd,2-3s,turn,False,True
+detect_v1_s2,contest/6d43cd,3-5s,turn,True,True
+detect_v1_s2,contest/6d43cd,5-10s,turn,False,False
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s2,contest/6d43cd,>10s,turn,False,False
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s2,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s2,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s2,contest/6d43cd,>10s,turn,False,True
+detect_v1_s2,contest/6d43cd,3-5s,walking,True,True
+detect_v1_s2,contest/6d43cd,1-2s,turn,True,True
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s2,contest/6d43cd,3-5s,turn,True,True
+detect_v1_s2,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s2,contest/6d43cd,5-10s,turn,False,True
+detect_v1_s2,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s2,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s2,contest/6d43cd,1-2s,turn,False,False
+detect_v1_s2,contest/6d43cd,2-3s,turn,False,False
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,False
+detect_v1_s2,contest/6d43cd,2-3s,start hesitation,False,False
+detect_v1_s2,contest/6d43cd,5-10s,turn,True,True
+detect_v1_s2,contest/6d43cd,3-5s,turn,False,True
+detect_v1_s2,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s2,contest/f80d3a,3-5s,turn,False,False
+detect_v1_s2,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s2,contest/f80d3a,5-10s,turn,False,False
+detect_v1_s2,contest/f80d3a,2-3s,walking,True,True
+detect_v1_s2,contest/f80d3a,3-5s,walking,True,True
+detect_v1_s2,contest/f80d3a,1-2s,turn,False,False
+detect_v1_s2,contest/f80d3a,<1s,turn,False,True
+detect_v1_s2,contest/f80d3a,5-10s,walking,True,True
+detect_v1_s2,contest/f80d3a,<1s,walking,False,False
+detect_v1_s2,contest/f80d3a,2-3s,walking,False,False
+detect_v1_s2,contest/f80d3a,3-5s,turn,True,True
+detect_v1_s2,contest/f80d3a,3-5s,walking,False,True
+detect_v1_s2,contest/f80d3a,3-5s,walking,True,True
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s2,contest/50ee1c,3-5s,turn,False,True
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,walking,False,False
+detect_v1_s2,contest/50ee1c,1-2s,walking,False,False
+detect_v1_s2,contest/50ee1c,2-3s,walking,False,False
+detect_v1_s2,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,False
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,2-3s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,5-10s,turn,False,True
+detect_v1_s2,contest/51dc47,3-5s,turn,False,False
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,5-10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,False
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,<1s,walking,False,False
+detect_v1_s2,contest/51dc47,2-3s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,1-2s,turn,False,False
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/50ee1c,5-10s,turn,False,False
+detect_v1_s2,contest/50ee1c,2-3s,turn,True,True
+detect_v1_s2,contest/50ee1c,<1s,turn,False,False
+detect_v1_s2,contest/f80d3a,2-3s,walking,False,False
+detect_v1_s2,contest/f80d3a,1-2s,walking,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,False
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,5-10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,1-2s,walking,False,False
+detect_v1_s2,contest/51dc47,1-2s,turn,False,False
+detect_v1_s2,contest/51dc47,<1s,start hesitation,False,False
+detect_v1_s2,contest/51dc47,<1s,walking,False,False
+detect_v1_s2,contest/51dc47,>10s,turn,False,False
+detect_v1_s2,contest/51dc47,5-10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,1-2s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,False
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,5-10s,turn,True,True
+detect_v1_s2,contest/51dc47,>10s,turn,False,True
+detect_v1_s2,contest/51dc47,>10s,turn,True,True
+detect_v1_s2,contest/51dc47,3-5s,turn,False,False
+detect_v1_s2,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s2,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,False
+detect_v1_s2,contest/2ef176,>10s,start hesitation,False,False
+detect_v1_s2,contest/2ef176,3-5s,walking,False,False
+detect_v1_s2,contest/2ef176,5-10s,turn,False,False
+detect_v1_s2,contest/2ef176,>10s,turn,False,True
+detect_v1_s2,contest/2ef176,>10s,turn,True,True
+detect_v1_s2,contest/2ef176,>10s,turn,False,True
+detect_v1_s2,contest/2ef176,2-3s,turn,False,False
+detect_v1_s2,contest/2ef176,>10s,turn,False,True
+detect_v1_s2,contest/2ef176,5-10s,walking,False,False
+detect_v1_s2,contest/2ef176,>10s,turn,False,False
+detect_v1_s2,contest/d3d4eb,3-5s,start hesitation,False,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,True
+detect_v1_s2,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s2,contest/2ef176,>10s,turn,False,True
+detect_v1_s2,contest/2ef176,>10s,turn,False,True
+detect_v1_s2,contest/2ef176,>10s,turn,False,False
+detect_v1_s2,contest/2ef176,>10s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s2,contest/2ef176,3-5s,turn,False,True
+detect_v1_s2,contest/2ef176,3-5s,turn,False,False
+detect_v1_s2,contest/2ef176,5-10s,turn,False,False
+detect_v1_s2,contest/2ef176,3-5s,walking,False,False
+detect_v1_s2,contest/2ef176,>10s,turn,False,True
+detect_v1_s2,contest/d3d4eb,5-10s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s2,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s2,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s2,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s2,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s2,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s2,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s2,contest/d3d4eb,>10s,turn,False,True
+detect_v1_s2,contest/d3d4eb,<1s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,walking,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s2,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s2,contest/d3d4eb,<1s,turn,True,True
+detect_v1_s2,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s2,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s2,contest/d3d4eb,2-3s,start hesitation,True,True
+detect_v1_s2,contest/d3d4eb,>10s,turn,False,False
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,walking,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,walking,False,False
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s2,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s2,contest/d3d4eb,<1s,walking,False,False
+detect_v1_s2,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s2,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,>10s,turn,True,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s2,contest/7f9b0e,2-3s,turn,False,False
+detect_v1_s2,contest/7f9b0e,1-2s,turn,False,False
+detect_v1_s2,contest/7f9b0e,<1s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,True,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s2,contest/d3d4eb,<1s,turn,True,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s2,contest/d3d4eb,<1s,turn,False,False
+detect_v1_s2,contest/2ef176,>10s,start hesitation,False,False
+detect_v1_s2,contest/2ef176,2-3s,turn,False,True
+detect_v1_s2,contest/2ef176,5-10s,turn,False,True
+detect_v1_s2,contest/d3d4eb,3-5s,walking,True,True
+detect_v1_s2,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s2,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s2,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s2,contest/d3d4eb,2-3s,turn,True,True
+detect_v1_s2,contest/d3d4eb,3-5s,turn,True,True
+detect_v1_s2,contest/d3d4eb,5-10s,turn,True,True
+detect_v1_s2,contest/d3d4eb,<1s,turn,False,False
+detect_v1_s2,contest/d3d4eb,2-3s,turn,False,True
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,<1s,turn,False,True
+detect_v1_s2,contest/d3d4eb,2-3s,turn,True,True
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/2ef176,1-2s,walking,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,3-5s,turn,False,True
+detect_v1_s2,contest/d3d4eb,1-2s,turn,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,start hesitation,False,False
+detect_v1_s2,contest/d3d4eb,1-2s,turn,True,True
+detect_v1_s2,contest/d79889,1-2s,turn,True,True
+detect_v1_s2,contest/d79889,2-3s,turn,True,True
+detect_v1_s2,contest/d79889,<1s,turn,False,False
+detect_v1_s2,contest/d79889,1-2s,turn,False,False
+detect_v1_s2,contest/d79889,2-3s,turn,True,True
+detect_v1_s2,contest/d79889,<1s,walking,False,False
+detect_v1_s2,contest/d79889,1-2s,turn,False,False
+detect_v1_s2,contest/d79889,<1s,turn,False,False
+detect_v1_s2,contest/d79889,1-2s,turn,False,False
+detect_v1_s2,contest/d79889,<1s,turn,False,False
+detect_v1_s2,contest/d79889,<1s,turn,False,False
+detect_v1_s2,contest/d79889,<1s,turn,False,False
+detect_v1_s2,contest/d79889,3-5s,turn,False,False
+detect_v1_s2,contest/d79889,1-2s,turn,False,False
+detect_v1_s2,contest/d79889,<1s,turn,False,False
+detect_v1_s2,contest/d79889,3-5s,turn,False,False
+detect_v1_s2,contest/d79889,2-3s,turn,True,True
+detect_v1_s2,contest/d79889,<1s,turn,False,True
+detect_v1_s2,contest/d79889,<1s,turn,False,False
+detect_v1_s2,contest/d79889,<1s,walking,False,False
+detect_v1_s2,contest/d79889,<1s,walking,False,False
+detect_v1_s2,contest/a7d8c0,5-10s,turn,True,True
+detect_v1_s2,contest/a7d8c0,1-2s,turn,False,True
+detect_v1_s2,contest/a7d8c0,<1s,turn,True,True
+detect_v1_s2,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s2,contest/a7d8c0,3-5s,turn,False,False
+detect_v1_s2,contest/a7d8c0,1-2s,turn,False,True
+detect_v1_s2,contest/a7d8c0,2-3s,turn,False,False
+detect_v1_s2,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s2,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s2,contest/a7d8c0,3-5s,turn,False,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s2,contest/a7d8c0,5-10s,turn,False,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,False,False
+detect_v1_s2,contest/fc1e1b,1-2s,turn,False,False
+detect_v1_s2,contest/fc1e1b,2-3s,turn,False,False
+detect_v1_s2,contest/fc1e1b,>10s,turn,True,True
+detect_v1_s2,contest/fc1e1b,>10s,turn,False,True
+detect_v1_s2,contest/fc1e1b,5-10s,turn,False,True
+detect_v1_s2,contest/fc1e1b,>10s,turn,False,True
+detect_v1_s2,contest/fc1e1b,>10s,turn,False,True
+detect_v1_s2,contest/fc1e1b,<1s,walking,False,False
+detect_v1_s2,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s2,contest/fc1e1b,5-10s,walking,False,False
+detect_v1_s2,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s2,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s2,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,True,True
+detect_v1_s2,contest/a7d8c0,>10s,turn,False,True
+detect_v1_s2,contest/a7d8c0,1-2s,turn,False,False
+detect_v1_s2,contest/a7d8c0,>10s,walking,False,True
+detect_v1_s2,contest/d79889,2-3s,turn,False,False
+detect_v1_s2,contest/d79889,1-2s,turn,False,False
+detect_v1_s2,contest/d79889,1-2s,turn,False,False
+detect_v1_s2,contest/fc1e1b,1-2s,turn,False,False
+detect_v1_s2,contest/fc1e1b,3-5s,turn,False,True
+detect_v1_s2,contest/fc1e1b,5-10s,turn,False,False
+detect_v1_s2,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s2,contest/fc1e1b,>10s,turn,False,False
+detect_v1_s2,contest/fc1e1b,5-10s,walking,True,True
+detect_v1_s2,contest/fc1e1b,5-10s,turn,False,False
+detect_v1_s2,contest/fc1e1b,3-5s,turn,False,False
+detect_v1_s2,contest/fc1e1b,3-5s,walking,False,False
+detect_v1_s2,contest/a7d8c0,<1s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,walking,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,walking,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/bae0ce,3-5s,turn,False,True
+detect_v1_s2,contest/f28003,5-10s,turn,False,True
+detect_v1_s2,contest/f28003,5-10s,start hesitation,False,False
+detect_v1_s2,contest/f28003,1-2s,turn,False,False
+detect_v1_s2,contest/f28003,<1s,turn,False,False
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,walking,False,False
+detect_v1_s2,contest/a9e866,3-5s,turn,False,True
+detect_v1_s2,contest/a9e866,3-5s,turn,False,True
+detect_v1_s2,contest/f28003,3-5s,turn,False,True
+detect_v1_s2,contest/f28003,1-2s,turn,False,False
+detect_v1_s2,contest/f28003,5-10s,walking,True,True
+detect_v1_s2,contest/f28003,3-5s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,5-10s,turn,False,True
+detect_v1_s2,contest/29f043,<1s,start hesitation,False,False
+detect_v1_s2,contest/29f043,<1s,walking,False,False
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,2-3s,walking,True,True
+detect_v1_s2,contest/a9e866,5-10s,turn,True,True
+detect_v1_s2,contest/29f043,<1s,turn,True,True
+detect_v1_s2,contest/29f043,<1s,turn,False,False
+detect_v1_s2,contest/29f043,2-3s,turn,False,False
+detect_v1_s2,contest/29f043,1-2s,turn,True,True
+detect_v1_s2,contest/29f043,<1s,walking,False,False
+detect_v1_s2,contest/bae0ce,3-5s,turn,False,False
+detect_v1_s2,contest/bae0ce,2-3s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/ee367e,5-10s,turn,True,True
+detect_v1_s2,contest/e8bb97,5-10s,turn,False,False
+detect_v1_s2,contest/e8bb97,>10s,turn,True,True
+detect_v1_s2,contest/29f043,<1s,start hesitation,False,False
+detect_v1_s2,contest/29f043,1-2s,turn,False,True
+detect_v1_s2,contest/29f043,1-2s,turn,False,True
+detect_v1_s2,contest/29f043,2-3s,turn,True,True
+detect_v1_s2,contest/29f043,5-10s,turn,False,True
+detect_v1_s2,contest/29f043,3-5s,walking,False,False
+detect_v1_s2,contest/29f043,>10s,turn,True,True
+detect_v1_s2,contest/618a90,3-5s,turn,False,False
+detect_v1_s2,contest/618a90,2-3s,turn,False,False
+detect_v1_s2,contest/618a90,1-2s,turn,False,False
+detect_v1_s2,contest/618a90,1-2s,turn,False,False
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,1-2s,turn,True,True
+detect_v1_s2,contest/ee367e,5-10s,turn,False,False
+detect_v1_s2,contest/29f043,1-2s,turn,True,True
+detect_v1_s2,contest/29f043,1-2s,walking,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/29f043,<1s,turn,True,True
+detect_v1_s2,contest/29f043,<1s,turn,True,True
+detect_v1_s2,contest/29f043,<1s,turn,False,False
+detect_v1_s2,contest/bae0ce,<1s,walking,False,False
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,walking,False,True
+detect_v1_s2,contest/a9e866,1-2s,turn,False,True
+detect_v1_s2,contest/a9e866,1-2s,turn,False,True
+detect_v1_s2,contest/ee367e,>10s,turn,False,True
+detect_v1_s2,contest/ee367e,>10s,turn,True,True
+detect_v1_s2,contest/ee367e,5-10s,start hesitation,True,True
+detect_v1_s2,contest/ee367e,5-10s,walking,True,True
+detect_v1_s2,contest/ee367e,3-5s,walking,True,True
+detect_v1_s2,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s2,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,2-3s,turn,True,True
+detect_v1_s2,contest/e8bb97,3-5s,turn,False,False
+detect_v1_s2,contest/e8bb97,>10s,turn,False,False
+detect_v1_s2,contest/e8bb97,2-3s,turn,False,False
+detect_v1_s2,contest/e8bb97,1-2s,turn,False,False
+detect_v1_s2,contest/bae0ce,1-2s,turn,False,False
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/29f043,1-2s,turn,True,True
+detect_v1_s2,contest/29f043,2-3s,walking,True,True
+detect_v1_s2,contest/29f043,2-3s,walking,False,False
+detect_v1_s2,contest/e8bb97,5-10s,turn,False,True
+detect_v1_s2,contest/e8bb97,3-5s,turn,False,False
+detect_v1_s2,contest/e8bb97,5-10s,turn,False,False
+detect_v1_s2,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/ee367e,1-2s,start hesitation,False,True
+detect_v1_s2,contest/ee367e,>10s,turn,False,True
+detect_v1_s2,contest/ee367e,1-2s,turn,True,True
+detect_v1_s2,contest/ee367e,3-5s,turn,True,True
+detect_v1_s2,contest/ee367e,2-3s,turn,False,True
+detect_v1_s2,contest/ee367e,3-5s,walking,True,True
+detect_v1_s2,contest/bae0ce,2-3s,turn,False,False
+detect_v1_s2,contest/f28003,3-5s,start hesitation,False,True
+detect_v1_s2,contest/f28003,>10s,walking,False,True
+detect_v1_s2,contest/f28003,>10s,turn,False,True
+detect_v1_s2,contest/f28003,>10s,turn,False,True
+detect_v1_s2,contest/f28003,>10s,walking,False,True
+detect_v1_s2,contest/e8bb97,2-3s,start hesitation,False,False
+detect_v1_s2,contest/e8bb97,>10s,turn,False,True
+detect_v1_s2,contest/e8bb97,5-10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,walking,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,True,True
+detect_v1_s2,contest/a9e866,>10s,turn,False,True
+detect_v1_s2,contest/a9e866,>10s,walking,False,True
+detect_v1_s2,contest/a9e866,3-5s,turn,False,False
+detect_v1_s2,contest/f28003,3-5s,start hesitation,False,False
+detect_v1_s2,contest/f28003,>10s,turn,False,True
+detect_v1_s2,contest/f28003,>10s,turn,True,True
+detect_v1_s2,contest/f28003,>10s,turn,True,True
+detect_v1_s2,contest/f28003,5-10s,turn,True,True
+detect_v1_s2,contest/e8bb97,>10s,turn,False,False
+detect_v1_s2,contest/e8bb97,>10s,turn,False,True
+detect_v1_s2,contest/f28003,>10s,turn,False,False
+detect_v1_s2,contest/f28003,3-5s,walking,False,False
+detect_v1_s2,contest/f28003,2-3s,turn,True,True
+detect_v1_s2,contest/a9e866,>10s,start hesitation,False,True

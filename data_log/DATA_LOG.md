@@ -1,6 +1,6 @@
 # FreezeGuard data log
 
-Last updated 2026-12-19 20:30. Based on commit 3478e77 of virajrungta/FreezeGuard.
+Last updated 2026-12-19 22:17. Based on commit 3478e77 of virajrungta/FreezeGuard.
 Every number is in `trials.csv`; original output files are in `results/`; my scripts and code edits are in `code/`.
 
 ## Changes
@@ -14,6 +14,13 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | 2026-12-19 | Added a test that smooths detector scores before buzzing (`code/smooth.py`) | To see if it cuts false alarms. Queued, no result yet. |
 | 2026-12-19 | Experiment 25 left out | Needs a separate dataset that hasn't been approved for download. |
 | 2026-12-19 | Warning: ignore the `back` rows in `results/sens_exp24/results.csv` | With nothing removed, the script had no complete belt data and scored the ankle features under that label. Left out of `trials.csv`. |
+| 2026-12-19 | Fixed four bugs: early buzzes double-counted as false, threshold search stopping early, unreachable freezes hidden in the prediction score, ankle results labelled "back" | Scoring and labelling only; they don't change the trained models. The three-run tables below use the ORIGINAL scoring. |
+| 2026-12-19 | Analysed false alarms of the original detector on validation people (`results/false_alarms/`) | To decide what to improve. FoG-STAR activity table is descriptive only. |
+| 2026-12-19 | Training fairer sampling and faster labels; testing shorter quiet periods | Winner to be chosen on validation people, then scored once on unseen people. |
+| 2026-12-19 | Improved detector chosen on validation: fairer sampling, 3 models blended, 3 s quiet period | Mixed on unseen people: contest catches 26.6% -> 31.5% but false alarms 86 -> 97/hour; FoG-STAR worse (23.8% -> 17.9%); Daphnet inconclusive. NOT adopted as a clear improvement. |
+| 2026-12-19 | Tried showing trembling-like non-freezing 3x as often in training | Validation, 3 blended models: worse at 80 false alarms/hour (33.8% vs 38.5% caught within 2 s), slightly better at 20 and 40. Not adopted, so not scored on unseen people. |
+| 2026-12-19 | Smoothing scores before buzzing | No gain on validation people. Not adopted. |
+| 2026-12-19 | Per-person tuning (experiment 19) at equal false alarms | Threshold tuning: contest 24.9% -> 28.4%, no gain on Daphnet, worse on FoG-STAR. Retraining: Daphnet 14.2% -> 31.4%, worse on contest and FoG-STAR. |
 
 
 ## Trials finished
@@ -29,6 +36,23 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | Exp 26 prediction while walking (nothing removed) | 2026-12-19 20:25 | FoG-STAR: 22 people, all recordings | 4 |
 | Exp 28 turn context (nothing removed) | 2026-12-19 20:28 | FoG-STAR: 22 people, all recordings | 20 |
 | Exp 28 buzz on every turn | 2026-12-19 20:24 | FoG-STAR: 78 freezes | 9 |
+| Train detect_v1_s0 | 2026-12-19 20:56 | contest_val | 112 |
+| Train detect_v1_s1 | 2026-12-19 21:14 | contest_val | 112 |
+| Train detect_v1_s2 | 2026-12-19 21:34 | contest_val | 112 |
+| Train predict_tiny_s0 | 2026-12-19 21:03 | contest_val | 104 |
+| Train predict_tiny_s1 | 2026-12-19 21:18 | contest_val | 104 |
+| Train predict_tiny_s2 | 2026-12-19 21:39 | contest_val | 104 |
+| Train predict_v1_s0 | 2026-12-19 20:49 | contest_val | 104 |
+| Train predict_v1_s1 | 2026-12-19 21:09 | contest_val | 104 |
+| Train predict_v1_s2 | 2026-12-19 21:21 | contest_val | 104 |
+| Exp 17 re-freeze warning | 2026-12-19 21:47 | daphnet | 384 |
+| Exp 18 adapting to new datasets | 2026-12-19 21:51 | daphnet | 108 |
+| Exp 19 per-person tuning | 2026-12-19 22:15 | daphnet | 108 |
+| Exp 20 gap-aware re-freeze warning | 2026-12-19 21:52 | daphnet | 72 |
+| Exp 22 int8 version | 2026-12-19 21:52 | Contest (unseen people) | 54 |
+| Smoothing before buzzing | 2026-12-19 21:48 | daphnet | 180 |
+| Hard negatives (validation only) | 2026-12-19 22:16 | contest validation, 19 people | 60 |
+| Final comparison: improved vs original detector | 2026-12-19 21:51 | Contest (unseen people) | 54 |
 
 ## Main sensor results (AUROC: 0.5 = chance, 1.0 = perfect)
 

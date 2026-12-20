@@ -1,0 +1,4 @@
+run,flash_bytes,macs,peak_ram_bytes,float_params
+detect_v1_s0,41800,581760,4608,40449
+detect_v1_s1,41800,581760,4608,40449
+detect_v1_s2,41800,581760,4608,40449
