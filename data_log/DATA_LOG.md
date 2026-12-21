@@ -1,6 +1,6 @@
 # FreezeGuard data log
 
-Last updated 2026-12-20 00:23. Based on commit 3478e77 of virajrungta/FreezeGuard.
+Last updated 2026-12-21 11:19. Based on commit 3478e77 of virajrungta/FreezeGuard.
 Every number is in `trials.csv`; original output files are in `results/`; my scripts and code edits are in `code/`.
 
 ## Changes
@@ -25,6 +25,7 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | 2026-12-19 | Experiment 30: detector plus next-freeze warning in one belt | Worse than the detector alone on every dataset at the same false-alarm budget (80/hour: contest 66.9% -> 59.0% helped, FoG-STAR 36.1% -> 27.8%, Daphnet 22.5% -> 14.5% with 25% of the budget for the warning). Not adopted. "Helped" = a buzz from 5 s before to 2 s after the start; in bursts, a buzz during one freeze can also count for the next, so these are not comparable with "caught within 2 s". |
 | 2026-12-20 | Experiment 29: gentler per-person retraining | Retraining only the last layer on a person's first half (chosen on validation people), caught within 2 s at equal false alarms: contest 26.7% -> 29.5% (could be chance), FoG-STAR 17.9% -> 38.5%, Daphnet 14.2% -> 29.9% (95% ranges above zero). Promising, not proven: 12 and 8 people, and FoG-STAR has 39 test freezes. |
 | 2026-12-20 | Experiment 29 checks | (1) Resetting each person's alarm level on a little data is what hurt experiment 19: adding it back drops full retraining to 19.3% on contest and 19.7% on FoG-STAR. (2) Retraining the last layer on another person's data gives 25.5% / 23.1% / 18.2%, so most of the gain looks personal, but own minus other is only clear for full retraining. (3) With alarm levels fixed in advance, last layer: FoG-STAR 22.2% at 93 false alarms/hour -> 28.2% at 63 (could be chance), Daphnet 7.2% at 28 -> 19.8% at 41, contest 33.1% at 114 -> 35.2% at 122 (could be chance). |
+| 2026-12-21 | Experiment 27: six model types for predicting a freeze 2-5 s ahead (3 runs each, 80 false alarms/hour on validation) | Best on validation: Transformer, 16 s context, also trained on the other time ranges (tf16_mt). Unseen contest people: 14.6% warned (random 4.5%) vs 9.1% for the 4 s CNN; per run 13-16%. FoG-STAR: 8.7% (random 5.8%) and AUROC 0.51, chance level; the 4 s CNN was better there (13.9%, AUROC 0.59). Daphnet: 14.5% (random 8.0%). Self-supervised pretraining did not help. Better on contest only; not usable as a warning. |
 
 
 ## Trials finished
@@ -57,6 +58,7 @@ Every number is in `trials.csv`; original output files are in `results/`; my scr
 | Smoothing before buzzing | 2026-12-19 21:48 | daphnet | 180 |
 | Hard negatives (validation only) | 2026-12-19 22:16 | contest validation, 19 people | 60 |
 | Final comparison: improved vs original detector | 2026-12-19 21:51 | Contest (unseen people) | 54 |
+| Exp 27 model comparison (prediction) | 2026-12-21 11:19 | Contest (unseen people) | 168 |
 | Exp 29 gentler per-person retraining | 2026-12-20 00:05 | Contest (unseen people) | 81 |
 | Exp 30 detector + next-freeze warning | 2026-12-19 22:50 | Contest (unseen people) | 200 |
 | Exp 29 checks | 2026-12-20 00:23 | Contest (unseen people) | 210 |
